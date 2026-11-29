@@ -42,6 +42,8 @@ If a feature seems difficult, first check the data shape, stage of the request a
 
 ## Write source another developer can maintain
 
+For data-oriented PHP, start with the [shipped JCB Data class reference](../super-powers/workflows/read-jcb-data.md). Inspect what the chosen method does and why it owns that work before adding a class, method or persistence path.
+
 For a new cross-layer feature, map each business rule to one owner before authoring. Use the [worked service example](../super-powers/workflows/design-a-service.md) to name the JCB hook, service contract, dependency construction, and expected outcome. Keep a constructor focused on its typed dependencies; use the owning provider for shared service construction and keep operation-specific state in the operation. Review the first native caller and its failure path before repeating the pattern across the component.
 
 - Use tabs for indentation and the established brace style. In authored PHP methods and control blocks, put opening braces on their own lines. Preserve a reused template's consistent PHP alternative syntax where it makes HTML easier to read.
