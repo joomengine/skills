@@ -8,6 +8,7 @@ Use this workflow when a JCB feature needs a reusable business rule or replaceab
 | --- | --- |
 | Ordinary create/edit, or a link into another record's editor | Use the generated Admin View and [return to origin](../../packages/workflows/return-to-origin.md); use [native frontend create/edit](../../packages/workflows/site-edit-view.md) when the editor belongs on the site. |
 | A related list, filter, order or page of records | Configure the [Dynamic Get](../../packages/workflows/dynamic-get.md); prepare data in its model hook and render it in the view. |
+| A lookup or data-oriented Power | Use the [shipped Data method decision guide](read-jcb-data.md), then inject the existing contract and wire it through the owning provider. |
 | A read-only rule shared by views | Follow the [quote example](#plan-one-vertical-slice); reuse the owner and Factory where the rule already exists. |
 | A business action that writes data | Use the [packing example](#apply-the-same-pattern-to-a-write-action): generated entry point, permission at the boundary, a shared rule and guarded persistence. Choose the actual success, denial, no-change and failure outcomes before authoring. |
 | Page chrome, menu placement, or global styling | Use the [Joomla site shell](../../workflows/joomla-site-shell.md) rather than a component override. |

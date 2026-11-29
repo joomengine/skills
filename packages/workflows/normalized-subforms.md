@@ -6,6 +6,8 @@ Use this workflow when a repeated editor represents rows in another application 
 
 JCB deliberately gives advanced builders unrestricted extension points. Use the existing feature first; add application-specific behavior where an actual requirement calls for it. A normal JSON subform stores a parent column; the smart-subform recipe below instead uses the child table, its GUID relationship and the shared Data service.
 
+For the PHP class design behind this workflow, see [how JCB separates collection reconciliation from nested orchestration](../../super-powers/workflows/read-jcb-data.md#read-what-the-write-and-collection-functions-actually-promise).
+
 ## Contents
 
 - [Build the authoring graph](#build-the-authoring-graph)

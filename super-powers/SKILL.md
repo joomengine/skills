@@ -14,6 +14,7 @@ Record the target repository and branch, requested behaviour, existing identity 
 | Task | Load and follow |
 | --- | --- |
 | Add application algorithms, integrations or services to a JCB extension | [Customize an extension](workflows/customize-extension.md): JPK/SPK choice, Administrator/Site/library placement, constructor injection, real callers and regeneration |
+| Choose existing PHP data methods or design a data-oriented Power | [Build like JCB’s Data services](workflows/read-jcb-data.md): real method traces, interface and inheritance choices, provider wiring and write semantics |
 | Scaffold and reuse a service through a real model and view | [Design a service](workflows/design-a-service.md): Save-time constructor scaffold, shared Joomla container, owner map and installed assertions |
 | Discover a maintained core mirror or recover public source access | [Shared repository network](../standards/repository-network.md) |
 | Start an empty repository | [Create a repository](workflows/create-repository.md) |
