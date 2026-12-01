@@ -37,6 +37,27 @@ Reuse the [two-Power teaching fixture](../examples/composed-service/README.md) f
 
 **Verified source behavior.** In JCB `6.x` at `037752c7e6599aa4cec900138dfb61af7ee4ba8f`, inspected 2026-11-28, [PowerModel::save](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/admin/src/Model/PowerModel.php#L1030-L1034) invokes [Power.Generator](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Power/Generator.php#L64-L82) when processing saved data. The generator only seeds an empty body with a nonempty array of selections. [ClassInjectorBuilder](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Power/Generator/ClassInjectorBuilder.php#L65-L93) uses resolvable names and descriptions; [Search::validInject](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Power/Generator/Search.php#L145-L168) accepts classes, final classes and interfaces for scaffolding. Use a Joomla interface's verified import where a dependency is not a Super Power selection. On an existing nonempty Power, update its constructor and provider explicitly when dependencies change. Review generated boilerplate against the target's actual aliases and names.
 
+### Match the shipped class declaration
+
+Use the [shipped Data provider](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/libraries/vendor_jcb/VDM.Joomla/src/Service/Data.php#L12-L44) as the reference for a Joomla DI provider. These Power fields and compiled snippets describe the same class, not separate PHP files to add.
+
+| Role | Editable Power input | Expected compiled result |
+| --- | --- | --- |
+| Joomla DI provider (`QuoteServices`) | In **Implements interface(s)** select **Custom** and enter `ServiceProviderInterface`. Enable **Class Header Code** and import `Joomla\DI\Container` and `Joomla\DI\ServiceProviderInterface`. | Header imports; declaration `class QuoteServices implements ServiceProviderInterface` (or `final class` if that type is chosen). |
+| Factory extending a shipped Power | Select the existing [common Factory](https://github.com/joomengine/Joomla-Component-Builder/blob/bda95f45b2d07d75c33da7f15b25c9ccf86af38d/libraries/vendor_jcb/VDM.Joomla/src/Abstraction/Factory.php) under **Extends**; the [shipped Data Factory](https://github.com/joomengine/Joomla-Component-Builder/blob/bda95f45b2d07d75c33da7f15b25c9ccf86af38d/libraries/vendor_jcb/VDM.Joomla/src/Data/Factory.php) aliases that base as `ExtendingFactory`. | Imported parent, with its alias if needed; declaration `abstract class Factory extends ExtendingFactory implements FactoryInterface` in the shipped example. |
+| Project adapter (`SamplePrices`) | Select the existing `UnitPriceProvider` Power in **Implements interface(s)**. | Declaration `final class SamplePrices implements UnitPriceProvider`; the compiler resolves the interface namespace. |
+| Consumer (`LineTotal`) | Select `UnitPriceProvider` in **Use Selection**; save an empty body to seed the constructor, then inspect it. Bind the implementation in `QuoteServices` and inject the resolved service. | A typed constructor accepting `UnitPriceProvider`; one provider binding supplies the shared adapter within the container. The consumer neither implements the interface nor constructs the adapter. |
+
+```php
+use Joomla\DI\Container;
+use Joomla\DI\ServiceProviderInterface;
+
+// Compiled declaration; the provider body comes from Properties & Methods.
+class QuoteServices implements ServiceProviderInterface
+```
+
+Use the short imported name in the declaration even when a fully qualified name would pass PHP lint. Review every touched provider, factory, adapter and consumer after compilation. Fix a mismatch on its editable Power record and compile again.
+
 ## 2. Supply the adapter and wire the provider
 
 For this isolated exercise, author `SamplePrices` as a final class Power that **implements** `UnitPriceProvider`. Give the new adapter, provider and factory fresh [checked Power identities](create-power.md). To keep them component-owned, configure the site namespace described in [compiled location](customize-extension.md#choose-a-compiled-location), using a dotted suffix such as `Site\Service.SamplePrices` (the final namespace segment is `Service.SamplePrices`). The existing fixture powers may use their own library namespace; select them by identity to resolve their actual imports.
@@ -64,7 +85,7 @@ public function unitPrice(string $sku): int
 }
 ```
 
-For `QuoteServices`, under **Implements interface(s)** choose the custom option and enter the Joomla `ServiceProviderInterface` and resolve the target Joomla namespace imports for `Joomla\DI\Container` and `Joomla\DI\ServiceProviderInterface` via verified JPK mappings or the enabled **Class Header Code**. Select `LineTotal`, `UnitPriceProvider` and `SamplePrices` in **Use Selection**. With an empty body and `ServiceProviderInterface` in the custom implementation field, [JCB's provider generator](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Power/Generator/ServiceProviderBuilder.php#L65-L138) can seed aliases and provider methods. Review its output; a generated concrete registration cannot decide which implementation should fulfill your interface. Use the following **Properties & Methods** (`main_class_code`) for these exact bindings:
+For `QuoteServices`, use the [shipped declaration pattern](#match-the-shipped-class-declaration) below. Select `LineTotal`, `UnitPriceProvider` and `SamplePrices` in **Use Selection**. With an empty body and `ServiceProviderInterface` in the custom implementation field, [JCB's provider generator](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Power/Generator/ServiceProviderBuilder.php#L65-L138) can seed aliases and provider methods. Review its output; a generated concrete registration cannot decide which implementation should fulfill your interface. Use the following **Properties & Methods** (`main_class_code`) for these exact bindings:
 
 ```php
 /**

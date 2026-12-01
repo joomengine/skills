@@ -54,6 +54,30 @@ The library row is a Power packaging/loader location, not automatic creation of 
 
 The [live administrator exercise](../../testing/playground/power-placement-verification.md) verified one class using the first namespace convention, its generated import and an installed dashboard caller. Site/library placement and other contexts retain their separate acceptance gates.
 
+### Organize classes by feature and responsibility
+
+Keep a feature's collaborators easy to find without collecting all custom PHP under one generic Service folder. Use a feature namespace for shared business operations, a named subnamespace for a distinct concern such as archive I/O, and the actual Joomla client for client-only adapters. A small feature can start with one or two classes; add folders when responsibilities diverge, not for each individual class.
+
+For a fictional Library component with namespace prefix Acme:
+
+| Owner | Power namespace setting | Compiled file with default Powers Path |
+| --- | --- | --- |
+| Shared lending lookup | `[[[NamespacePrefix]]]\Joomla\[[[ComponentNamespace]]]\Lending.Lookup` | `libraries/jcb_powers/Acme.Joomla.Library/src/Lending/Lookup.php` |
+| Shared archive reader | `[[[NamespacePrefix]]]\Joomla\[[[ComponentNamespace]]]\Lending.Archive.Reader` | `libraries/jcb_powers/Acme.Joomla.Library/src/Lending/Archive/Reader.php` |
+| Administrator-only lending adapter | `[[[NamespacePrefix]]]\Component\[[[ComponentNamespace]]]\Administrator\Lending.EditAction` | `admin/src/Lending/EditAction.php` |
+| Site-only catalogue adapter | `[[[NamespacePrefix]]]\Component\[[[ComponentNamespace]]]\Site\Catalogue.Display` | `site/src/Catalogue/Display.php` |
+
+The dotted segments are directories under the generated `src`. The chosen library root does not flatten them. Follow the same owner when resolving the Power imports and provider bindings; a folder move is not a substitute for deciding what each class does.
+
+### Set JCB Powers Path per component
+
+1. Edit the **Joomla Component** record in JCB. Open **Dynamic Integration** and locate **JCB Powers Path** alongside Git Folder Path.
+2. Choose **Global** (`add_jcb_powers_path` is empty) to use JCB's global Powers Path. The inspected compiler falls back to `libraries/jcb_powers` when no global value is provided. Choose **Override** (`add_jcb_powers_path=1`) and enter a nonempty Joomla-root-relative directory such as `libraries/jcb_library` in **JCB Powers Path** (`jcb_powers_path`) when the component needs a deliberate library location. An empty override still falls back to the global setting.
+3. Save, reopen, compile and inspect the ZIP and generated Power loader, including the installer loader when present. For example, the lending lookup above should now be under `libraries/jcb_library/Acme.Joomla.Library/src/Lending/Lookup.php`, with the same PHP namespace. The administrator and site files should still use their Joomla extension paths. Test the actual callers after installing.
+4. For an existing extension, also test upgrade from the previous package. Review installer and cleanup code for literal old paths, and check autoload behavior if another installed extension supplies the same namespaced Power. Moving the files does not give the same PHP class two identities. Do not remove another extension's shared library.
+
+**Verified source behavior:** the [component edit tab](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/admin/tmpl/joomla_component/default.php#L192-L202), [layout fields](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/admin/layouts/joomla_component/dynamic_integration_left.php#L38-L46), [compiler precedence](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Compiler/Config.php#L767-L805), and [Power loader](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Compiler/Power/Autoloader.php#L249-L269) describe these inputs and output. The Library names above are illustrative; confirm the target version and installed outcome.
+
 ## Author the class and its dependencies
 
 1. Use [create a Power](create-power.md) or [maintain and debug](maintain-and-debug.md). Keep the index, `settings.json`, raw body `code.power`, derived `code.php` and README consistent. In the GUI, the corresponding record holds the same identity, namespace, relationships and main class code. The repository body contains members only: omit `<?php`, the namespace, outer class declaration and its outer braces.
