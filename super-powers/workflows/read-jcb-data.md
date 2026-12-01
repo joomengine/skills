@@ -76,58 +76,6 @@ public function details(string $guid): ?object
 
 **Linked editor.** Begin with the Demo's shipped single-collection get/save pair in [normalized subforms](../../packages/workflows/normalized-subforms.md#inspect-the-normal-reference). Name the owner at each boundary: the child Admin View owns the schema, the parent model hook owns the submitted collection and parent context, and Data.Subform owns reconciliation. Add/remove child rows by editing the actual collection. When the requirement is to modify just one child and preserve its siblings, use the authorized child edit or a deliberately scoped record operation instead of treating a shorter collection as a patch.
 
-## Refactor a whole feature before splitting classes
-
-Take a fictional Library feature: staff edit a Lending record and its Loan Lines; a catalogue service reads those records; a separate archive export must preserve the stored base64 field and SQL NULL values exactly. First trace each existing caller through persistence and record its expected result. Then change the owning JCB records one path at a time.
-
-| Operation and caller | Native owner and remaining feature code | Remove after callers have migrated |
-| --- | --- | --- |
-| Read a loan for application use | For a service looking up a known GUID, inject `ItemInterface` from the existing `Data.Item` binding. Let JCB model the stored fields. For known GUID sets, inject `ItemsInterface` and call `table('loan')->get($guids)` once. For ordinary view queries, prefer a configured Dynamic Get. Keep loan-specific policy and result handling at the feature boundary. | Obsolete generic raw lookup, hand-decoding, and per-GUID SQL loops from these paths. |
-| Save loan lines from the Joomla editor | Author a separate Loan Line Admin View and real indexed `loan_guid` relation. Attach a non-database repeated Field to the parent, round-trip the child GUID, and adapt the [native get/save pair](../../packages/workflows/normalized-subforms.md#inspect-the-normal-reference): child table `loan_line`, link `loan_guid`, repeated field `loan_lines`, and the saved parent's GUID. The generated model owns the edit; `SubformInterface` owns full-collection reconciliation. Keep only loan-specific validation and any required failure handling at the owning boundary. | Parallel child CRUD, duplicate parent-link mapping, and synchronization code which the native collection save replaces. |
-| Export exact storage rows | Inject JCB's lower-level `Database\LoadInterface` (the `Load` binding in the component's container, distinct from `Data.Load`) into the archive reader only. Select the required columns and scope the query to the authorized loan. Do not send stored bytes through application-model decoding or expose this reader as ordinary CRUD. | Shared exact-storage branches that were needed only for archive output. Keep this narrow exception when the archive contract requires it. |
-
-For the first row, the relevant Power operation can be this small, assuming its caller supplies an already-authorized GUID:
-
-```php
-/**
- * Load the application representation of a loan.
- *
- * @param   string  $guid  Authorized loan GUID.
- *
- * @return  object|null  The modeled loan, or null when absent.
- * @since   1.0.0
- */
-public function find(string $guid): ?object
-{
-	return $this->item->table('loan')->get($guid);
-}
-```
-
-For the archive reader, use the [native Database Load signature](https://github.com/joomengine/Joomla-Component-Builder/blob/bda95f45b2d07d75c33da7f15b25c9ccf86af38d/libraries/vendor_jcb/VDM.Joomla/src/Database/Load.php#L85-L105). Use an explicit projection and keep the export-specific representation at this boundary. For example, assuming `archive_note` stores base64 and the caller has authorized access to the loan:
-
-```php
-/**
- * Read the stored representation of one authorized loan for archival.
- *
- * @param   string  $guid  Authorized loan GUID.
- *
- * @return  array|null  Stored values without application-model transformation.
- * @since   1.0.0
- */
-public function storageRow(string $guid): ?array
-{
-	return $this->load->row(
-		['a.guid' => 'guid', 'a.archive_note' => 'archive_note'],
-		['a' => 'loan'],
-		['a.guid' => $guid]
-	);
-}
-```
-
-**Verify the refactor in the installed extension.** Compare known and missing GUIDs, then confirm a stored base64 value is modeled on the application path but unchanged in the archive, and that SQL NULL is not silently converted on the archive path. For the editor, verify absent input leaves children alone, an intentional empty collection clears only that loan's children, and a full edit retains the intended siblings. Induce a controlled child-save failure on a disposable test record and reload both tables. If the parent remains saved, report that outcome; if the feature promises all-or-nothing, verify the actual model, database and transaction path before claiming it. Follow [transaction placement](../../packages/workflows/normalized-subforms.md#place-the-transaction-correctly).
-
-Finally check all remaining callers of the old paths, delete the superseded code in its authoritative records, and recompile. Do not make the ordinary lookup depend on the archival reader simply to share a folder or superclass.
-
 ## Review the next class before repeating the pattern
 
 1. **Name its job in one sentence.** Identify inputs, return type, missing/empty results, errors and side effects. Keep transport, rendering and persistence outside a rule whose job is only to compute a result.
