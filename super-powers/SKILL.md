@@ -14,7 +14,7 @@ Record the target repository and branch, requested behaviour, existing identity 
 | Task | Load and follow |
 | --- | --- |
 | Add application algorithms, integrations or services to a JCB extension | [Customize an extension](workflows/customize-extension.md): JPK/SPK choice, Administrator/Site/library placement, constructor injection, real callers and regeneration |
-| Choose existing PHP data methods or design a data-oriented Power | [Build like JCB’s Data services](workflows/read-jcb-data.md): real method traces, interface and inheritance choices, provider wiring and write semantics |
+| Choose a shipped Data API for an operation | [JCB Data method reference](workflows/read-jcb-data.md): method traces, contracts and write semantics |
 | Scaffold and reuse a service through a real model and view | [Design a service](workflows/design-a-service.md): Save-time constructor scaffold, shared Joomla container, owner map and installed assertions |
 | Discover a maintained core mirror or recover public source access | [Shared repository network](../standards/repository-network.md) |
 | Start an empty repository | [Create a repository](workflows/create-repository.md) |
@@ -29,6 +29,7 @@ Preserve these boundaries:
 - Edit `settings.json` and the raw declaration body in `code.power`; keep the index and derived `code.php` consistent. A complete PHP file is not a raw Power body, and an empty body can be valid.
 - Preserve an existing GUID. Allocate a distinct new UUIDv4 through `tools/new-power-guid.sh` using a current complete catalogue and all local unpublished additions; follow the creation workflow rather than copying fixture IDs.
 - Keep portable placeholders and documented null/empty/sentinel values. Do not replace a portable namespace with one observed in a single compiled component.
+- For new or materially changed Power classes, follow the [required class architecture](workflows/design-a-service.md#required-class-architecture-for-custom-powers). Use the shipped JCB Data family as a design reference, not a required dependency. Map each class to a responsibility, namespace and compiled folder before authoring, then verify the entire changed class family.
 - Keep domain behaviour in cohesive PHP Powers and connect it through the owning JCB model. Select compiled placement through the documented namespace template; neither including a class nor importing a provider registers its services. Use [Joomla Powers](../joomla-powers/SKILL.md) for existing Joomla type mappings.
 - Research Joomla first, then the central `joomengine/super-powers` foundation, then specialist repositories. Preserve ordered resolution and shadowed provenance; a catalogue membership check is not full dependency compatibility or closure.
 
