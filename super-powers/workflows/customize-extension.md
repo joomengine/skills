@@ -56,16 +56,21 @@ The [live administrator exercise](../../testing/playground/power-placement-verif
 
 ### Organize classes by feature and responsibility
 
-Keep a feature's collaborators easy to find without collecting all custom PHP under one generic Service folder. Use a feature namespace for shared business operations, a named subnamespace for a distinct concern such as archive I/O, and the actual Joomla client for client-only adapters. A small feature can start with one or two classes; add folders when responsibilities diverge, not for each individual class.
+Group Powers by the feature that owns them, then by distinct responsibilities within that feature. Reserve a Service namespace for Joomla DI providers or other assembly code with that role, not as the default home for business rules, integrations, persistence, presentation and client adapters. Use names that tell a maintainer what each class owns. A small feature can start with one or two classes; add folders when real responsibilities diverge, not for each individual class.
 
 For a fictional Library component with namespace prefix Acme:
 
 | Owner | Power namespace setting | Compiled file with default Powers Path |
 | --- | --- | --- |
 | Shared lending lookup | `[[[NamespacePrefix]]]\Joomla\[[[ComponentNamespace]]]\Lending.Lookup` | `libraries/jcb_powers/Acme.Joomla.Library/src/Lending/Lookup.php` |
+| Shared lending caller contract | `[[[NamespacePrefix]]]\Joomla\[[[ComponentNamespace]]]\Lending.Contract.LoanReaderInterface` | `libraries/jcb_powers/Acme.Joomla.Library/src/Lending/Contract/LoanReaderInterface.php` |
+| Shared lending persistence adapter | `[[[NamespacePrefix]]]\Joomla\[[[ComponentNamespace]]]\Lending.Persistence.LoanReader` | `libraries/jcb_powers/Acme.Joomla.Library/src/Lending/Persistence/LoanReader.php` |
+| Lending DI provider | `[[[NamespacePrefix]]]\Joomla\[[[ComponentNamespace]]]\Service.Lending` | `libraries/jcb_powers/Acme.Joomla.Library/src/Service/Lending.php` |
 | Shared archive reader | `[[[NamespacePrefix]]]\Joomla\[[[ComponentNamespace]]]\Lending.Archive.Reader` | `libraries/jcb_powers/Acme.Joomla.Library/src/Lending/Archive/Reader.php` |
 | Administrator-only lending adapter | `[[[NamespacePrefix]]]\Component\[[[ComponentNamespace]]]\Administrator\Lending.EditAction` | `admin/src/Lending/EditAction.php` |
 | Site-only catalogue adapter | `[[[NamespacePrefix]]]\Component\[[[ComponentNamespace]]]\Site\Catalogue.Display` | `site/src/Catalogue/Display.php` |
+
+Read this as a class map, not a feature recipe. The administrator adapter can call `Lending\Lookup`. The lookup depends on `Lending\Contract\LoanReaderInterface`; `Lending\Persistence\LoanReader` fulfills it. The `Service\Lending` provider binds that relationship. None of the shared classes imports the administrator adapter. Use this map to reason about placement, not as a requirement to create these particular classes.
 
 The dotted segments are directories under the generated `src`. The chosen library root does not flatten them. Follow the same owner when resolving the Power imports and provider bindings; a folder move is not a substitute for deciding what each class does.
 
