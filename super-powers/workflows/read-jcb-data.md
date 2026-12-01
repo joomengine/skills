@@ -103,7 +103,7 @@ public function find(string $guid): ?object
 }
 ```
 
-For the archive reader, use the [native Database Load signature](https://github.com/joomengine/Joomla-Component-Builder/blob/bda95f45b2d07d75c33da7f15b25c9ccf86af38d/libraries/vendor_jcb/VDM.Joomla/src/Database/Load.php#L26-L52). Use an explicit projection and keep the export-specific representation at this boundary. For example, assuming `archive_note` stores base64 and the caller has authorized access to the loan:
+For the archive reader, use the [native Database Load signature](https://github.com/joomengine/Joomla-Component-Builder/blob/bda95f45b2d07d75c33da7f15b25c9ccf86af38d/libraries/vendor_jcb/VDM.Joomla/src/Database/Load.php#L85-L105). Use an explicit projection and keep the export-specific representation at this boundary. For example, assuming `archive_note` stores base64 and the caller has authorized access to the loan:
 
 ```php
 /**
@@ -117,7 +117,7 @@ For the archive reader, use the [native Database Load signature](https://github.
 public function storageRow(string $guid): ?array
 {
 	return $this->load->row(
-		['guid' => 'a.guid', 'archive_note' => 'a.archive_note'],
+		['a.guid' => 'guid', 'a.archive_note' => 'archive_note'],
 		['a' => 'loan'],
 		['a.guid' => $guid]
 	);
