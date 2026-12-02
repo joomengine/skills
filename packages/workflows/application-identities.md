@@ -72,7 +72,20 @@ Define these expectations in the maintained model/domain service, then verify ev
 
 When that contract is required, preserve and validate original mutation input at the correct maintained controller/model boundary (raw API body or administrator `jform`), separate it from route selectors, authorize the target, and restore only the validated intended identity in the supported hook before downstream save logic. Inspect the exact generated ordering. Keep recursive save guards bounded, retain any staged GUID and clear temporary state in `finally`. Do not copy source-specific hook code into a different version without checking its caller and lifecycle.
 
-Reuse relevant shared Custom Code such as `setGUIDFormPower`, `saveGUIDPower` and `formControllerEdit` only after acquiring and inspecting the actual definitions/dependencies. Their names are discovery keys, not proof that a view enables every hook. Maintain corrections in authoring records and Powers, then recompile.
+### Wire the native GUID hooks
+
+**Default for a JCB Admin View with its own persisted `guid` Field:** use the two shared Custom Code records together. The Field must be attached to the view and stored in its table. Keep Joomla's numeric `id`; do not put this generator on a foreign key such as `product_guid`, which must reference an existing parent.
+
+Acquire [`setGUIDFormPower`](https://github.com/joomengine/packages/blob/4fd6ce1f2a11a478abb291d03a1a3b32ceeda5c9/src/custom_code/setGUIDFormPower/item.json), [`saveGUIDPower`](https://github.com/joomengine/packages/blob/4fd6ce1f2a11a478abb291d03a1a3b32ceeda5c9/src/custom_code/saveGUIDPower/item.json) and their referenced Super Powers from the configured catalogues. Use the actual records and dependencies, not token text alone or a second generator. The [Demo Country Admin View](https://github.com/joomengine/packages/blob/4fd6ce1f2a11a478abb291d03a1a3b32ceeda5c9/src/admin_view/6acc4069-1c33-4470-85a6-07bc9bb16d10/item.json) is a native example with both flags enabled.
+
+| Enable on the Admin View | Put this in the matching code field | Purpose |
+| --- | --- | --- |
+| **Add PHP (getForm Method)** (`add_php_getform=1`) | `php_getform`: `[CUSTOMCODE=setGUIDFormPower]` | Prefill `guid` on a new or empty form. This does not persist the value. |
+| **Add PHP (save Method - before data modeling)** (`add_php_before_save=1`) | `php_before_save`: `[CUSTOMCODE=saveGUIDPower]` | Recover the stored GUID when an existing row's submitted value is empty, and ensure the GUID reaching persistence is valid; generate a replacement when necessary. |
+
+If either field already contains code, preserve it and place the block once in the correct context. On targets where generated key normalization runs first, the save block sees the resulting model data, not raw request input. The pair is for the ordinary Admin View lifecycle; it does not enforce a stricter import or API identity policy or run automatically in a write path that bypasses this model.
+
+**Acceptance:** reopen the saved view and confirm both switches and references. Compile and inspect the generated model: both blocks must expand in their intended hooks and the `guid` column and its unique index must be present in the schema. On an installed Playground copy, create two records and confirm that their persisted GUIDs are nonempty and different. Edit and save one without changing its GUID. Then exercise the same model save with a blank submitted GUID on an existing record and confirm that its stored valid GUID is retained. Record compiled and installed evidence separately.
 
 ## Verify the whole path
 
