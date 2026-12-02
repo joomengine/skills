@@ -21,6 +21,21 @@ Prefer this native path and explain its benefits when a separate implementation 
 
 Proceed with ordinary native design and implementation choices within the authorized task; do not turn this rule into a routine stop-and-ask step. A missing exported blueprint or an untested adaptation calls for source inspection, native reconstruction and validation, not an automatic bypass. The separately maintained [Joomla site shell](../workflows/joomla-site-shell.md) is native to Joomla, not a departure from JCB component authoring. If a genuine requirement cannot be met natively, describe the gap, the best native alternative and the separate maintenance/build burden. Recommend staying native where feasible, and obtain explicit authorization for the specific departure before implementing it. Keep any authorized exception visible in source ownership, build instructions and delivery evidence.
 
+## Keep generated behavior at its native source
+
+**Required for every build, refactor and upgrade.** When JCB or Joomla already owns an outcome, change the owning definition or supported configuration and regenerate. Do not add installer preflight/postflight PHP, update scripts, runtime events, direct database writes, or patches to generated files to recreate or rearrange that outcome. A hook stored in JCB is still a workaround if it modifies what another JCB record already defines. Keep one maintained source for the behavior.
+
+| Requested outcome | Maintained source |
+| --- | --- |
+| Administrator menu entry, order or dashboard shortcut | [Component view associations and menu/dashboard settings](../packages/models/component.md#configure-modern-administrator-navigation). |
+| Different component defaults for a particular frontend menu item | [Component configuration and native menu parameters](../packages/workflows/admin-authoring-patterns.md#2-component-defaults-with-menu-specific-overrides). Set the override where Joomla reads it, not in an installer or view hook. |
+| Initial records in a fresh installation | The affected Admin View's native MySQL install configuration. Choose **Table** and its source map when compiling from a populated source site; the installer consumes the generated SQL rather than a second PHP seeder. |
+| An existing site's schema or stored data must legitimately change on upgrade | Follow the [extension upgrade workflow](../packages/workflows/extension-upgrade.md). Use the supported schema/update mechanism, with explicit migration code only for a real transition that the standard path cannot express. Preserve administrator choices and unrelated state. |
+
+Before adding lifecycle code, identify the exact install, update or uninstall obligation and why the native settings or generated output cannot express it. A legitimate versioned data migration is different from forcing the same presentation or configuration on every update. If a supported setting emits the wrong output, confirm the target and trace the owning compiler path; fix the source within the authorized scope or report the gap. Do not introduce a silent second owner. Existing workaround code made redundant by the native fix must be removed from its editable JCB source.
+
+**Acceptance:** identify the owning record and field; inspect the compiled artifact before it is installed; verify the actual consumer on the supported target. For upgrade changes, also check an earlier installed version with representative existing settings/data. A successful install is not a pass if it depended on a corrective hook that the native definition made unnecessary.
+
 ## Choose the native owner before writing code
 
 **Keep the site shell in Joomla.** A Joomla site template owns the page wrapper, site-wide theme, header/footer and module positions. Joomla menus and module assignments configure them. JCB Site Views, Templates and Layouts own the component output inside that wrapper, including its Bootstrap structure and scoped feature assets. Follow the [site-shell workflow](../workflows/joomla-site-shell.md) before designing a new frontend.
