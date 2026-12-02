@@ -20,6 +20,7 @@ Read [scope and baseline](README.md) and the shared [operating contract](../AGEN
 | Set up conditional fields, menu overrides or native admin actions | [Everyday authoring](workflows/admin-authoring-patterns.md) |
 | Open a related record with Joomla’s edit task and return to the originating Admin View | [Return to origin](workflows/return-to-origin.md) |
 | Configure and verify frontend URLs | [Site Router](workflows/site-router.md) |
+| Version a component or generate its update feed and changelog | [Component Updates release authoring](workflows/extension-upgrade.md#author-releases-in-component-updates) |
 | Test an upgrade or maintain modules, plugins, routing and CLI | [Extension upgrade](workflows/extension-upgrade.md), [extension toolchain](workflows/extension-toolchain.md) |
 | Persist subform rows as independent entities | [Normalized subforms and child Admin Views](workflows/normalized-subforms.md) |
 | Load page data and nested collections through JCB | [Dynamic Get recipe](workflows/dynamic-get.md), [presentation models](models/presentation-and-queries.md) |
