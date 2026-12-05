@@ -18,6 +18,7 @@ Record the target repository and branch, existing or proposed Field Type identit
 | Add a genuinely distinct Field Type | [Create a Field Type](workflows/create-field-type.md) |
 | Extend a definition, maintain an override or diagnose a failure | [Maintain and debug](workflows/maintain-and-debug.md) |
 | Change properties, flags or database suggestions | [Field reference](fields-reference.md) and [Joomla source research](joomla-research.md) |
+| Bind a built-in or custom server-side rule to a concrete Field | [Native Field validation](../packages/workflows/field-validation.md) |
 | Implement custom-field metadata | Relevant custom-field sections of [specification.md](specification.md) and [complete examples](examples/README.md) |
 | Verify import, compiled forms and storage behaviour | [Validation and integration](workflows/validate-and-integrate.md) |
 
