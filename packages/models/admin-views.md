@@ -36,6 +36,8 @@ The [Fields model](https://github.com/vdm-io/Joomla-Component-Builder/blob/40870
 
 ## Conditions are form behaviour
 
+Use [native Field validation](../workflows/field-validation.md) for input constraints in the generated form. If the requirement calls for replacing an administrator View class, distinguish it from the raw layout it renders and follow the [Power replacement workflow](../../super-powers/workflows/replace-administrator-class.md).
+
 `admin_fields_conditions.addconditions` references target Field GUIDs and a match Field within the view. `target_behavior` is `1` show/toggle, `2` hide/toggle, `3` show only, `4` hide only; `target_relation` is `0` isolated or `1` chained. The match modes distinguish list/radio/checkbox comparisons (`1–3`), active/inactive text (`4–5`), case-sensitive/insensitive all/any keywords (`6–9`), and min/max/exact text length (`10–12`). Read the exact options in the reference before setting `match_options`.
 
 [Model/Conditions](https://github.com/vdm-io/Joomla-Component-Builder/blob/408703a857ad937479b1e28de7f693af178dcc83/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Compiler/Model/Conditions.php) resolves these GUIDs against the view's Fields, reads required/filter information from XML and determines custom-field inheritance. Therefore both match and target controls must actually be attached with compatible types. Test initial state, toggling, chained conditions, empty/zero values and required validation. A hidden control is not server-side authorization, and conditional UI must not be relied on to protect privileged values.

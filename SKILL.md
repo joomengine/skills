@@ -24,6 +24,8 @@ Let JCB do the routine generation. Start from complete reusable features in the 
 | Choose GUID application relationships, modal selectors or migrate existing IDs | [Application identities](packages/workflows/application-identities.md), [modal relationships](packages/workflows/modal-relationships.md), [GUID migration](packages/workflows/guid-migration.md) |
 | Configure dashboard shortcuts or build native frontend editing | [Dashboard and menus](packages/models/component.md#choose-dashboard-shortcuts-by-work-frequency), [frontend create/edit](packages/workflows/site-edit-view.md) |
 | Set up conditional fields, menu overrides or native admin actions | [Everyday authoring](packages/workflows/admin-authoring-patterns.md) |
+| Enforce a field constraint on save | [Native Field validation](packages/workflows/field-validation.md) |
+| Replace a generated administrator class or distinguish a raw layout | [Administrator Power replacement](super-powers/workflows/replace-administrator-class.md) |
 | Open a related Admin View editor and return to the originating record | [Return to origin](packages/workflows/return-to-origin.md) |
 | Configure or verify a frontend Component Site Router | [Site Router workflow](packages/workflows/site-router.md) |
 | Version a component or generate its update feed and changelog | [Component Updates release authoring](packages/workflows/extension-upgrade.md#author-releases-in-component-updates) |
