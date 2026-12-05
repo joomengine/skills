@@ -34,6 +34,8 @@ Reuse an existing suitable entity by its GUID. A distinct project-specific deriv
 
 ## Choose a compiled location
 
+For an intentional same-path replacement rather than a new class, follow [Replace a generated administrator PHP class](replace-administrator-class.md). That workflow distinguishes `admin/src` classes from raw `admin/tmpl` and `admin/layouts` files.
+
 **Source-derived behaviour:** at the [inspected compiler revision](#source-evidence-and-limits), placement is driven by the Power's `namespace` template. There is no separate portable `admin`, `site` or `library` switch to invent in `settings.json`. Its final backslash-separated section can contain dotted subfolders and must end in the class name. Read the complete [namespace algorithm](../specification.md#namespace-templates-and-physical-placement) before changing that boundary.
 
 These complete namespace values assume a Power named `PriceRules`, with compiler values `NamespacePrefix=Acme` and `ComponentNamespace=Clothing`. The table predicts compiler build paths from inspected source; confirm the generated package and installed paths during acceptance.
