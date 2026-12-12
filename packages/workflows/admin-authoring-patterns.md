@@ -6,7 +6,7 @@ Use these worked recipes when an application needs conditional editing, per-menu
 
 ## Choose the owning administrator workflow
 
-Apply the [component architecture](component-architecture.md) before choosing a screen. Use the shape of the operation, even if there are few records or a single Save button.
+Apply the [component architecture](component-architecture.md) before choosing a screen. Combine the relevant features for each operation. See [one editor, three requirements](#one-editor-three-requirements) for a worked decision.
 
 | Request | Author in JCB |
 | --- | --- |
@@ -15,6 +15,38 @@ Apply the [component architecture](component-architecture.md) before choosing a 
 | Attach a file or link two records | Use the [managed upload](media-files.md) or [relationship selector](modal-relationships.md). A separate link table needs its own Admin View, row GUID and GUID references to both endpoints. |
 
 Follow [application identities](application-identities.md) for the stored values and enabled GUID hooks. Verify the rows after each action, including that a failed link leaves both endpoints unchanged.
+
+## One editor, three requirements
+
+This fictional exhibition example illustrates the [decision procedure](component-architecture.md#compose-the-standard-admin-view-first). The designs are proposals to test on the target version.
+
+### 1. A busy booth designer
+
+Staff want one place to edit a booth, pick an exhibitor, configure equipment, preview costs, inspect deliveries and approve the booking. Start with the Booth Admin View. Keep separate attached Admin Views for Hall, Exhibitor, Equipment Line and Delivery. Each stored row has its own GUID. The booth references the hall and exhibitor by GUID. Each line or delivery references the booth GUID.
+
+| Staff task | Compose the Booth editor | Evidence to check |
+| --- | --- | --- |
+| Select or add an exhibitor without losing work | Use a [modal selector](modal-relationships.md) on the Details tab. | The title resolves, the GUID persists and unrelated unsaved input survives selection. |
+| Configure equipment | Use a [normalised subform](normalized-subforms.md) for the editable lines. Show power requirements conditionally. | Check quantity rules on the server. Decide how to handle a hidden value. Prevent another booth’s line from being attached. |
+| Estimate charges as lines change | Add a preview to the tab and update it from the current inputs. Recalculate the authoritative amount on the server. | A changed browser total cannot change the amount charged. |
+| Inspect deliveries and return | Add a linked Delivery list using the parent GUID. Keep delivery maintenance in Delivery. | Save the booth before opening a workflow that needs a persisted parent. Reopen the correct record on return. |
+| Filter booths and approve one | Configure list filters. Give authorised staff an [Approve action](#3-a-native-administrator-action-with-controller-and-model) on the saved record. | Reject an invalid transition. Ordinary edits must not grant approval by changing the status directly. |
+
+The whole request fits one standard editor with related records and a specific action. Creating a separate interface that submits the same fields would duplicate its work.
+
+### 2. Add a visual control
+
+Staff now want to drag the selected booth on a scale drawing. Try a control on the Booth tab that updates its position Fields. Validate the coordinates and availability on the server. Save and reopen through Booth. If this meets the requirement, keep it there. The use of a canvas or JavaScript alone changes no ownership.
+
+### 3. Plan the whole floor in one session
+
+Planners must now exchange the positions of occupied booths, undo moves and apply or discard the whole arrangement independently of booth details. They have placement permission without permission to edit prices or exhibitors.
+
+An individual Booth save cannot perform a swap if each intermediate position is occupied. Check whether a Hall tab with a separate placement action or a Booth list action can support the full session and its permissions. Use that route if it fits. If the required workspace must open independently of either editor and embedding it would replace the host’s selection, permissions and save/cancel behaviour, a **Custom Admin View for floor planning** is appropriate.
+
+Keep the plan temporary until Apply. Submit only the hall GUID, the intended booth GUIDs, their proposed positions and the placement revision being edited. The placement operation must check current permissions, membership, revision, bounds and conflicts against the final arrangement, including unmoved booths. Apply the complete change or leave the previous arrangement intact. Update only placement data so an independent price change survives. If individual position edits remain available, enforce the same placement rules there.
+
+Verify with the [exhibition planning exercise](../../testing/scenarios/exhibition-planning.md). Record the actual alternative checked and observed result before claiming a limitation on the chosen target.
 
 ## 1. A controlling List and its dependent field
 

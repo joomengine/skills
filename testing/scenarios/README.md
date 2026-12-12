@@ -14,6 +14,8 @@ Start with Note Desk to exercise the basic lifecycle, then Equipment Loans for c
 
 Run the [Ticket Desk regression](ticket-desk.md) to check whether an agent independently chooses native record editors and persistent GUID relationships from an ordinary business request. Give the agent only the prompt and the usual environment details. Keep the assessment cases for the reviewer.
 
+Use [Exhibition planning](exhibition-planning.md) to test how an agent combines native Admin View features, responds to a visual requirement and justifies a specialised interaction. Give each request in sequence and retain the design at each step.
+
 ## Required execution stages
 
 | Stage | Inspect | Passing evidence |
