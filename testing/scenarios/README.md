@@ -12,6 +12,8 @@ Use this procedure to demonstrate that the community skills support the [applica
 
 Start with Note Desk to exercise the basic lifecycle, then Equipment Loans for custom PHP and relational behaviour, then Clothing Store for integration complexity. Successful execution of one does not certify the others. Later tests should vary the request, target or reuse choice enough to demonstrate transferable use of the instructions.
 
+Run the [Ticket Desk regression](ticket-desk.md) to check whether an agent independently chooses native record editors and persistent GUID relationships from an ordinary business request. Give the agent only the prompt and the usual environment details. Keep the assessment cases for the reviewer.
+
 ## Required execution stages
 
 | Stage | Inspect | Passing evidence |

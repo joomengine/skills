@@ -22,7 +22,7 @@ A starting prompt can be as simple as: “Use https://github.com/joomengine/skil
 | --- | --- |
 | Build an extension from a user's application requirements | [Request-to-extension workflow](workflows/request-to-extension.md) |
 | Reuse an existing entity or create an independent adaptation | [Entity reuse and dependency acquisition](standards/entity-reuse.md) |
-| Design portable application keys and modal relationships | [Application identities](packages/workflows/application-identities.md), [modal relationships](packages/workflows/modal-relationships.md) |
+| Apply required application keys and modal relationships | [Application identities](packages/workflows/application-identities.md), [modal relationships](packages/workflows/modal-relationships.md) |
 | Configure dashboard shortcuts or build native frontend editing | [Dashboard and menus](packages/models/component.md#choose-dashboard-shortcuts-by-work-frequency), [frontend create/edit](packages/workflows/site-edit-view.md) |
 | Set up conditional fields, menu overrides or native admin actions | [Everyday authoring](packages/workflows/admin-authoring-patterns.md) |
 | Test an upgrade or maintain modules, plugins, routing and CLI | [Extension upgrade](packages/workflows/extension-upgrade.md), [extension toolchain](packages/workflows/extension-toolchain.md) |
@@ -63,7 +63,7 @@ A starting prompt can be as simple as: “Use https://github.com/joomengine/skil
 
 JCB performs the heavy lifting through reusable authoring records and its compiler. Pull a suitable Field, Admin View, presentation feature or whole blueprint with its dependencies, then adapt the necessary parts. The [reference catalogue](examples/reference-patterns.md) connects focused Demo patterns and advanced Service Directory composition to practical recipes. These components demonstrate techniques; their business models are not universal application requirements.
 
-JCB deliberately offers advanced authors freedom without restrictive architectural guardrails. The skills teach sound choices within that freedom: use generated retrieval and persistence where they fit, compose Templates and Layouts, and write readable custom behaviour for the application's remaining needs.
+Follow the [component architecture policy](packages/workflows/component-architecture.md). Give every component-owned table a standard Admin View. Keep routine record maintenance there. Custom Admin Views serve display and coordination, with narrowly scoped actions. A wider editing role requires an explicit project-owner decision.
 
 1. Research Joomla core/framework solutions for the supported versions first.
 2. Search [joomengine/super-powers](https://github.com/joomengine/super-powers), the **central shared foundation and reference standard** for JCB-owned reusable classes.
@@ -72,7 +72,7 @@ JCB deliberately offers advanced authors freedom without restrictive architectur
 
 Reuse is a design decision, not a requirement to inherit from an unsuitable class. Preserve cohesive responsibilities, dependency injection, established public contracts, and portable Power metadata. Shared foundational changes require review of their consumers.
 
-Prefer immutable GUIDs for relationships between new application entities. Keep Joomla numeric primary keys and distinguish application identities from JCB definition GUIDs and business keys such as SKU. Stable keys make data exchange and multi-database integration easier; database replication, conflict resolution and synchronization still need their own implementation. Preserve deliberate existing ID-based contracts unless a migration is requested. See [application identities](packages/workflows/application-identities.md).
+New component-owned records require immutable application GUIDs. Store relationships between them by GUID. Retain Joomla numeric primary keys and distinguish row identities from JCB definition GUIDs and business keys such as SKU. Follow [application identities](packages/workflows/application-identities.md) and preserve existing data pending a reviewed [migration](packages/workflows/guid-migration.md).
 
 ## Official core entity catalogues
 

@@ -14,11 +14,11 @@ The prompt specifies individual items, not a quantity pool. If the user instead 
 
 ## Model and reuse plan
 
-Use a separate Equipment Admin View/table and Reservation Admin View/table. A reservation links to one equipment row and one authorised borrower identity and stores its start/end, state and necessary audit values. Use Joomla users directly when that is the agreed borrower model. A separate borrower view is warranted only for additional independent data or lifecycle. The [Field/relationship guide](../packages/models/fields-and-relationships.md) distinguishes application-row keys from JCB package GUIDs.
+Attach separate Equipment and Reservation Admin Views. If borrowers have independent records, attach a Borrower Admin View too. Every component-owned table keeps its numeric primary key and a non-null, unique, immutable [application GUID](../packages/workflows/application-identities.md), including Equipment with no parent. Store the equipment row's GUID in indexed `equipment_guid` and the independent borrower's GUID in indexed `borrower_guid`. If the agreed borrower is a Joomla user directly, use Joomla's user ID for that external relationship. Record the reservation's start, end, state and necessary audit values. The [Field/relationship guide](../packages/models/fields-and-relationships.md) distinguishes row identities from JCB definition GUIDs.
 
 Research existing text, date/time, status and record-selection Fields, supported Field Types, and suitable layouts before creating replacements. Inspect any shared definition's storage and timezone assumptions. Reusing a control does not supply the reservation algorithm, database constraints or permission policy.
 
-Create availability/list/detail Site Views and their Dynamic Gets. Apply ownership/access filters in the write/read paths as required, and keep joins and pagination explicit. Build the parent/child administrator experience using the target's supported linked-view or subform mechanism; verify actual persisted rows. A repeated form field alone does not prove separate-table storage.
+Create availability/list/detail Site Views and their Dynamic Gets. Apply ownership/access filters in the write/read paths as required, and keep joins and pagination explicit. Staff maintain records through the generated Admin View lists, forms and save paths. Use linked views or [normalised subforms](../packages/workflows/normalized-subforms.md) for related work. Keep approval, cancellation and return actions scoped to the selected reservation. Do not duplicate reservation editing in a Custom Admin View. Follow [component architecture](../packages/workflows/component-architecture.md).
 
 ## Keep algorithms in PHP classes
 
@@ -27,7 +27,7 @@ Use the [customization workflow](../super-powers/workflows/customize-extension.m
 Separate these responsibilities:
 
 - **Reservation rules:** validate intervals, state transitions and overlap semantics without a browser or database dependency.
-- **Reservation persistence:** fetch conflicting rows and perform the agreed atomic create/update operation using Joomla database facilities. Prepared query bindings, transactions and concurrency strategy belong here.
+- **Reservation persistence:** coordinate the conflict check and the owning reservation save in the same atomic operation. Bind the equipment GUID as a string. Keep transaction and concurrency handling in the shared operation and avoid a second independent record writer.
 - **Reservation application service:** authorise the requested operation, apply the rules and coordinate persistence. Inject the required collaborators and clock; do not duplicate policy in a view and an API handler.
 
 Wire real generated consumers to the service using supported JCB PHP hooks. A named class saved in a Power repository is not evidence that any request invokes it. Frontend JavaScript may improve date selection, but server-side rules must reject invalid direct requests. Keep durable edits in the Power inputs and owning JCB records.
@@ -44,7 +44,7 @@ Reference data: equipment **Camera A**; authorised borrowers **User A** and **Us
 
 | ID | Action | Required observation |
 | --- | --- | --- |
-| EL-01 | Save a reservation, reopen it, and inspect its equipment/borrower links | The intended related rows and keys persist; no duplicate borrowed-object record is created. |
+| EL-01 | Use the native administrator forms to create equipment and a reservation. Edit the reservation, reopen it and inspect the installed rows and indexes. | Both record GUIDs remain stable under UNIQUE constraints. The reservation stores the selected equipment GUID and the independent borrower GUID or agreed Joomla user ID. No duplicate equipment row is created. |
 | EL-02 | Request 09:30–10:30 for Camera A | The server rejects the overlap under the chosen blocking-state rule. |
 | EL-03 | Request 10:00–11:00, then equal/reversed endpoints | The adjacent interval succeeds; zero-length and reversed intervals fail. |
 | EL-04 | Cancel the active reservation and retry the formerly conflicting request | Availability changes according to the documented state policy, without deleting history unintentionally. |

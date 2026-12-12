@@ -68,11 +68,13 @@ Do not promise that a forge's **Download ZIP** of an arbitrary expanded Joomla c
 
 Deliver a complete, stable, runnable Joomla extension ready for deployment on the agreed target. Finish the requested behavior and its real integrations, keep the authoritative JCB graph and Power source consistent, and supply the final compiler-produced installers with their required runtime dependencies. Verify installation and the application's agreed acceptance cases. For a requested Playground handoff, supply the Complete site archive and verify that it opens independently with the project and its data intact.
 
-Before packaging authored behavior, complete the [maintained-source and generated-output review](../standards/authored-code.md#review-the-maintained-source-and-its-result). A working install does not replace this check.
+Before packaging authored behavior, complete the [maintained-source and generated-output review](../standards/authored-code.md#review-the-maintained-source-and-its-result). For components, [verify the ownership and GUID rules](../packages/workflows/component-architecture.md#demonstrate-compliance). Follow each custom action through any Power to its stored changes. Check actual keys and exercise the native editor. A working install does not replace these checks.
 
 Give the recipient practical installation, configuration and continued-maintenance instructions. Resolve build failures in maintained source and regenerate the affected artifacts. If a skill gap prevents the expected result or forces a workaround, [report it in the Skills repository](../testing/reporting-issues.md) and continue the recovery workflow; the feedback becomes input to the next skills improvement.
 
 ## Completion receipt
+
+For each applicable component architecture rule report Pass, Fail, Unverified or Approved exception with supporting evidence. Identify any owner-approved departure and its scope. Correct failures before claiming compliance. Never count missing evidence, an exception or a successful compile as a pass for an untested rule.
 
 Report what was delivered, how to consume it, source/root identities, target versions, hashes and the checks actually performed. Keep acquisition, compilation, installation, runtime, blueprint read-back and whole-site restoration results separate. If a user declines source backup, has not supplied write access, or a runtime feature remains unverified, record that boundary accurately without withholding independently completed deliverables.
 

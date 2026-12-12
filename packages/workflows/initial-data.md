@@ -31,7 +31,7 @@ Keep one simple application table per Admin View for the normal recipe. The comp
 
 | Column category | Default review decision |
 | --- | --- |
-| `id` and application `guid` when present | Retain both. Preserve row identities and the IDs/GUIDs used by related records; an application GUID is not the JCB definition GUID. |
+| `id` and application `guid` | Retain both for new component-owned rows. Use [application GUIDs](application-identities.md) for links. Preserve existing legacy contracts and keep blueprint identities separate. |
 | Application values and relationship columns | Retain everything needed for meaningful records and valid relationships. Include the referenced records through their own Admin Views. |
 | `access`, `ordering` and publication/state fields | Retain as needed for correct visibility, ordering and application behaviour. Verify access levels exist on the fresh target. |
 | `asset_id` | Omit source-site asset IDs; they belong to that site's ACL asset tree. Verify the target's normal installation/save behaviour and permissions instead of copying foreign asset references. |
