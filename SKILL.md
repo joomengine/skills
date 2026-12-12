@@ -28,7 +28,7 @@ Let JCB do the routine generation. Start from complete reusable features in the 
 | Replace a generated administrator class or distinguish a raw layout | [Administrator Power replacement](super-powers/workflows/replace-administrator-class.md) |
 | Open a related Admin View editor and return to the originating record | [Return to origin](packages/workflows/return-to-origin.md) |
 | Configure or verify a frontend Component Site Router | [Site Router workflow](packages/workflows/site-router.md) |
-| Version a component or generate its update feed and changelog | [Component Updates release authoring](packages/workflows/extension-upgrade.md#author-releases-in-component-updates) |
+| Set up a component’s first build, installer checks, SQL, versions, update server and changelog | [Component release workflow](packages/workflows/extension-upgrade.md) |
 | Test an upgrade or maintain modules, plugins, routing and CLI | [Extension upgrade](packages/workflows/extension-upgrade.md), [extension toolchain](packages/workflows/extension-toolchain.md) |
 | Save repeated form rows to their own tables and Admin Views | [Normalized subforms](packages/workflows/normalized-subforms.md) |
 | Load structured page data and compose reusable presentation | [Dynamic Get recipe](packages/workflows/dynamic-get.md), [presentation models](packages/models/presentation-and-queries.md) |
