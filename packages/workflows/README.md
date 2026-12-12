@@ -17,7 +17,7 @@ Start with the [package contract](../specification.md), then choose the task bel
 | Maintain modules, plugins, routing, lifecycle hooks and CLI | [Extension toolchain](extension-toolchain.md) | Source-owned changes and checks in the exact installed consumer |
 | Move to another supported Joomla/JCB/PHP target | [Migrate the target](migrate-target.md) | Explicit compatibility changes and fresh-install/upgrade evidence |
 | Accept a candidate | [Validate and integrate](validate-and-integrate.md) | Separate structure, acquisition, export, compilation, installation and runtime results |
-| Plan component tables and editors | [Component architecture](component-architecture.md) | Standard Admin Views own records. Custom actions are scoped and verified. |
+| Plan component tables and editors | [Component architecture](component-architecture.md) | Combine standard features first. [Compare three designs](admin-authoring-patterns.md#one-editor-three-requirements) and verify the scope of each operation. |
 | Implement required GUID relationships | [Application identities](application-identities.md), [modal controls](modal-relationships.md) | Stable row keys, coherent selectors and normal Joomla ACL/edit routing |
 | Convert an existing application's relationships to GUIDs | [GUID migration](guid-migration.md) | Preserved identities/history, recoverable migration and verified graph |
 | Persist subform rows outside the parent table | [Normalized subforms](normalized-subforms.md) | Child Admin Views, real get/save services, explicit ownership and failure behavior |

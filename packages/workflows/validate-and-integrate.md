@@ -19,7 +19,7 @@ For the affected feature, include the focused acceptance cases rather than treat
 
 | Feature | Required cases and authority |
 | --- | --- |
-| Every component with application data | [Verify ownership and GUID links](component-architecture.md#demonstrate-compliance) across source, generated code and installed tables. Include each Custom Admin View and its actual writes. See [Ticket Desk](../../testing/scenarios/ticket-desk.md) for positive and negative controls. |
+| Every component with application data | [Verify ownership and GUID links](component-architecture.md#demonstrate-compliance) across source, generated code and installed tables. Include each Custom Admin View and its actual writes. Use [Ticket Desk](../../testing/scenarios/ticket-desk.md) for record ownership and [Exhibition planning](../../testing/scenarios/exhibition-planning.md) for the choice of editor. |
 | Application identity and modal relationship | [GUID lifecycle](application-identities.md) and [modal lifecycle](modal-relationships.md). Check the stored GUID, title, select/clear/edit/New/default/filter, create/edit/copy and authorization. |
 | Separate-table subform | [Normalized storage](normalized-subforms.md): actual child Admin View/table, round trip, ownership, omission/malformed input, late failure and parent-versus-child save result |
 | Immediate or staged application import | [Import router](imports.md): actual shared services, mapping, reader/row failures, partial-write policy, replay, cleanup and processor invocation when queued |

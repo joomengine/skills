@@ -5,7 +5,7 @@ description: "Create, extend, maintain and debug Joomla Component Builder packag
 
 # Build JCB package blueprints
 
-For components, start with the [mandatory architecture policy](workflows/component-architecture.md) and [concept map](../architecture/concepts.md). Require row GUIDs and GUID relationships. Attach standard Admin Views to the component for its tables and compose their features for ordinary editing. Use Custom Admin Views for presentation, coordination or an evidenced specialist need. Explain which requirement remains after combining standard features. Trace each actual write, including calls into Powers.
+For components, start with the [mandatory architecture policy](workflows/component-architecture.md) and [concept map](../architecture/concepts.md). Require row GUIDs and GUID relationships. Attach standard Admin Views to the component for its tables and combine their features for ordinary editing. Use Custom Admin Views for presentation, coordination or a specialised interaction. Show which requirement remains after combining standard features. Trace each actual write, including calls into Powers.
 
 Use the [latest JCB version policy](../standards/version-policy.md). Resolve the current production release for production-target work; source hashes in these references are research evidence, not runtime requirements.
 
