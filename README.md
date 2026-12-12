@@ -63,7 +63,7 @@ A starting prompt can be as simple as: “Use https://github.com/joomengine/skil
 
 JCB performs the heavy lifting through reusable authoring records and its compiler. Pull a suitable Field, Admin View, presentation feature or whole blueprint with its dependencies, then adapt the necessary parts. The [reference catalogue](examples/reference-patterns.md) connects focused Demo patterns and advanced Service Directory composition to practical recipes. These components demonstrate techniques; their business models are not universal application requirements.
 
-Follow the [component architecture policy](packages/workflows/component-architecture.md). Give every component-owned table a standard Admin View. Keep routine record maintenance there. Custom Admin Views serve display and coordination, with narrowly scoped actions. A wider editing role requires an explicit project-owner decision.
+Follow the [component architecture policy](packages/workflows/component-architecture.md). Give every component-owned table a standard Admin View. Compose its features for routine work, even on complex screens. Custom Admin Views can present or coordinate data and support specialised interactions. Explain what the standard composition cannot cover and keep each operation within its stated purpose.
 
 1. Research Joomla core/framework solutions for the supported versions first.
 2. Search [joomengine/super-powers](https://github.com/joomengine/super-powers), the **central shared foundation and reference standard** for JCB-owned reusable classes.

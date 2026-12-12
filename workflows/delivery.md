@@ -74,7 +74,7 @@ Give the recipient practical installation, configuration and continued-maintenan
 
 ## Completion receipt
 
-For each applicable component architecture rule report Pass, Fail, Unverified or Approved exception with supporting evidence. Identify any owner-approved departure and its scope. Correct failures before claiming compliance. Never count missing evidence, an exception or a successful compile as a pass for an untested rule.
+For each applicable component architecture rule report Pass, Fail, Unverified or Approved exception with supporting evidence. For each Custom Admin View, report the remaining need and verified writes. A verified [specialised interaction](../packages/workflows/component-architecture.md#decide-what-still-needs-a-separate-screen) within policy counts as Pass. Identify any owner-approved departure and its scope. Correct failures before claiming compliance. Never count missing evidence, an exception or a successful compile as a pass for an untested rule.
 
 Report what was delivered, how to consume it, source/root identities, target versions, hashes and the checks actually performed. Keep acquisition, compilation, installation, runtime, blueprint read-back and whole-site restoration results separate. If a user declines source backup, has not supplied write access, or a runtime feature remains unverified, record that boundary accurately without withholding independently completed deliverables.
 
