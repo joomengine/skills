@@ -17,7 +17,7 @@
 2. **Every internal relationship must store the target row's GUID.** Index the reference and match the target type and collation. Each junction row has its own GUID and a GUID reference to each endpoint. A public UUID alongside a numeric parent link fails this rule. Apply the same key to selectors, linked views, joins, subforms, seeds, imports and writes.
 3. **Preserve Joomla and external contracts.** Resolve a GUID to the local numeric ID when Joomla needs it for an edit task, route, Table or asset. Keep Joomla-managed user, access, category and other external keys in the format their owner requires. Quantities and business values have separate semantics.
 
-Only an explicit human instruction can authorize a departure for a specific entity, link or write path. Record the instruction, affected scope and alternative in the review. A local-only installation, an imported example or technical support for integer links grants no exception. Preserve [existing numeric contracts](#maintain-existing-numeric-links) during unrelated maintenance.
+Only the project owner can explicitly authorize a departure for a specific entity, link or write path. Record the decision, affected scope and alternative in the review. A local-only installation, an imported example or technical support for integer links grants no exception. Preserve [existing numeric contracts](#maintain-existing-numeric-links) during unrelated maintenance.
 
 | Layer | Product example | Rule |
 | --- | --- | --- |
@@ -51,6 +51,8 @@ For a Product with many Variants, create **both Product and Variant Admin Views*
 ## Maintain existing numeric links
 
 JCB can represent `variant.product_id → product.id`. Preserve an established numeric relationship when maintaining it. Keep its actual key type, index, selector, filters, access and deletion rules consistent. Converting existing data requires an explicitly authorized [GUID migration](guid-migration.md). If a new link needs a GUID absent from an existing target, identify the required migration before implementing that link. Do not silently introduce a numeric reference or rewrite the existing schema.
+
+**Mixed schema example.** Suppose existing Product rows reference `supplier.id`, while Supplier already has an immutable `uuid` column. Preserve the Product link. For a new Shipment link verify that Supplier’s existing UUID values are valid, non-null and unique, then reference that same stable column from Shipment. Do not add a second Supplier identity. Match the actual column in the selector, lookup and join. Verify both selectors together. The [modal example](modal-relationships.md) uses a literal `guid` column. Inspect the target and controller before assuming its edit adapter supports another name. Test the new relationship on a second site where the supplier has a different numeric ID.
 
 For a legacy cross-installation import, load or create the destination Product, build a typed source-to-destination ID map using an established stable identity, and resolve children through that map. Never import a source `product_id=17` on the assumption that destination row 17 is the same Product. If no unambiguous matching identity exists, obtain a domain decision instead of matching similar titles.
 

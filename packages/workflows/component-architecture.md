@@ -33,6 +33,8 @@ When extending an existing numeric schema, preserve its data and existing consum
 
 ## Demonstrate compliance
 
+For a resolved new component export, run the [component architecture check](../../tools/README.md#check-a-new-components-architecture) with your relationship map. Review every reported custom or read-only view. For other projections use the same checks directly on the saved graph. Always complete the evidence checks below.
+
 | Stage | Evidence to collect |
 | --- | --- |
 | Saved source | Reopen the view attachments, Field storage and enabled hooks. Walk each selection, join, subform, import and custom action through its writer. Check custom SQL and hidden writes. An index of view names cannot establish ownership. |

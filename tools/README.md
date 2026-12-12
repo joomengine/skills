@@ -9,7 +9,7 @@ These tools enforce each documented module's **portable authoring profile** and 
 - Linux's `/proc/sys/kernel/random/uuid`, or OpenSSL as the fallback secure random source.
 - Network access to public GitHub repositories or explicitly selected public HTTPS mirrors for catalogue fetching. The regression suite is offline. ShellCheck is a separate CI check.
 
-On Ubuntu, the required optional validation packages can be installed with `sudo apt-get install jq php-cli php-xml unzip shellcheck`. Tools invoke `php -n`, which bypasses user PHP configuration, and explicitly load the tokenizer extension if needed. A nonstandard isolated PHP runtime can supply `PHP_TOKENIZER_EXTENSION` as the absolute path to its tokenizer shared library. No generated Power code is executed during repository validation. The separate example smoke test intentionally executes the small maintained example.
+On Ubuntu, the required optional validation packages can be installed with `sudo apt-get install jq php-cli php-xml unzip shellcheck`. The Power validator invokes `php -n`, which bypasses user PHP configuration, and explicitly loads the tokenizer extension if needed. A nonstandard isolated PHP runtime can supply `PHP_TOKENIZER_EXTENSION` as the absolute path to its tokenizer shared library. No generated Power code is executed during repository validation. The separate example smoke test intentionally executes the small maintained example.
 
 All public tools support `--help`.
 
@@ -235,3 +235,25 @@ Exit `0` means the implemented static checks passed; `1` means malformed/unsafe 
 The Package authoring profile also rejects records with fewer than two non-null modeled fields, matching the model's minimum field-count gate, and rejects raw asset bytes that PHP considers empty (`""` or exactly `"0"`). Known scalar form fields cannot contain object/array values even when nested in a subform. These additional checks still do not establish database persistence or form validity for an arbitrary target installation.
 
 Exporter-produced sidecars with only a parent key and all other fields null occur in the public catalogues. They fail this stricter minimum-field authoring gate because they carry no independently modeled content; that finding does **not** mean their JSON is corrupt or that JCB cannot encounter them. Preserve the source snapshot and report the profile mismatch. Do not invent replacement values merely to make an old export pass.
+
+## Check a new component's architecture
+
+Use the separate, strict [component policy](../packages/workflows/component-architecture.md) check after validating the Package. Run it on a local, resolved export with its component, attached Admin Views, Admin Fields and Fields available together under their canonical paths. PHP CLI 7.4+ with SimpleXML reads Field XML without executing the candidate. The command uses the configured CLI extensions.
+
+From the Skills checkout, set `PACKAGE` to the export directory. For a package with a single component the following selects its definition GUID and checks a component with Customer, Ticket and Task views and two internal links. For multiple components select the intended key in `index/joomla-component.json` explicitly.
+
+```bash
+component=$(jq -er 'if length == 1 then keys[0] else error("Select one component") end' "$PACKAGE/index/joomla-component.json")
+php tools/check-component-architecture.php "$PACKAGE" "$component" \
+  'Ticket.customer_guid=Customer' 'Task.ticket_guid=Ticket'
+```
+
+Supply one argument per internal scalar link using the exact singular Admin View names (`name_single`) and the Field's XML `name`. Use `--no-links` alone only after confirming that the component has none. Include both ends of junctions and self-references. Exclude Joomla-owned numeric references. The checker cannot infer completeness or target ownership from names. Compare the arguments against the saved graph and generated SQL. Review polymorphic links separately for each allowed owner.
+
+The profile checks plain scalar storage (`store=0`) and excludes alias and non-database placements. It flags explicit integer filters, `key_field=id` and literal `titleKey=id` in select or edit routes. A selector whose `sql_title_table` begins with `#__###component###_` requires a link declaration. Inspect selectors using other table expressions manually. For a read-only Admin View (`type=2`), trace the writer responsible for generating identities. For each Custom Admin View, compare every action to the declared write list.
+
+- **Exit 0** means only that the inspected source fits the profile. Every attached view needs a persisted `guid` with unique, non-null CHAR/VARCHAR storage for a hyphenated GUID. Editable views require both enabled slots with one literal hook token each. Declared references must have an index, match the target storage and select by GUID when a ModalSelect is used. Check all printed review items separately.
+- **Exit 1** lists policy findings. Correct the owning JCB records and export again. An existing schema, alternative representation or approved exception can fall outside this new-build profile. Review it against the policy and record the evidence. Never change live data or suppress a finding just to get a passing result.
+- **Exit 2** means the input or environment prevented a complete check. Inspect the named record, extension or argument, resolve dependencies and retry. For an unsupported projection inspect the actual saved records and compiler output directly.
+
+The tool does not parse PHP, JavaScript, arbitrary SQL or route behaviour. A literal hook in a comment can satisfy the token scan. The checker cannot see a table absent from the attachment graph, a relationship omitted from the arguments, a wrong target with compatible storage, or a second editor inside a Power. Verify the actual model, selector, ownership, installed indexes and saved values using the [component review](../packages/workflows/component-architecture.md#demonstrate-compliance). The [Package validator](#validate-package-repositories) retains its existing scope for interchange fixtures and legacy exports.
