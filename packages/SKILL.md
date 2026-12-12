@@ -5,7 +5,7 @@ description: "Create, extend, maintain and debug Joomla Component Builder packag
 
 # Build JCB package blueprints
 
-Start with the [native concept map](../architecture/concepts.md) when choosing between data-owning Admin Views, frontend Site Views, backend Custom Admin Views and their Dynamic Gets. Use the detailed routes below only for the records involved in the task.
+For components, start with the [mandatory architecture policy](workflows/component-architecture.md) and [concept map](../architecture/concepts.md). Use standard Admin Views for tables and ordinary editing. Require row GUIDs and GUID relationships. Keep Custom Admin Views to display and coordination with narrow contextual actions. Check each actual save path, including calls into Powers.
 
 Use the [latest JCB version policy](../standards/version-policy.md). Resolve the current production release for production-target work; source hashes in these references are research evidence, not runtime requirements.
 
@@ -15,7 +15,7 @@ Read [scope and baseline](README.md) and the shared [operating contract](../AGEN
 | --- | --- |
 | Turn user requirements into a complete extension | [Application workflow](../workflows/request-to-extension.md) |
 | Find reusable entities and adapt their graph safely | [Entity reuse](../standards/entity-reuse.md) |
-| Choose application GUIDs, selectors and existing-data migration | [Identities](workflows/application-identities.md), [modal controls](workflows/modal-relationships.md), [migration](workflows/guid-migration.md) |
+| Implement required application GUIDs, selectors and existing-data migration | [Identities](workflows/application-identities.md), [modal controls](workflows/modal-relationships.md), [migration](workflows/guid-migration.md) |
 | Configure dashboard shortcuts or build native frontend editing | [Dashboard and menus](models/component.md#choose-dashboard-shortcuts-by-work-frequency), [frontend create/edit](workflows/site-edit-view.md) |
 | Set up conditional fields, menu overrides or native admin actions | [Everyday authoring](workflows/admin-authoring-patterns.md) |
 | Enforce a field constraint on save | [Native Field validation](workflows/field-validation.md) |

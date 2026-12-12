@@ -4,6 +4,18 @@ Use these worked recipes when an application needs conditional editing, per-menu
 
 **Evidence:** inspected 20 November 2026 against JCB `6.x@037752c7e6599aa4cec900138dfb61af7ee4ba8f`. The English manual supplies teaching context; the pinned compiler/form sources below establish implementation details. These recipes are source-reviewed instructions and acceptance cases, **not newly executed Playground/runtime results**. Resolve the current target using the [version policy](../../standards/version-policy.md).
 
+## Choose the owning administrator workflow
+
+Apply the [component architecture](component-architecture.md) before choosing a screen. Use the shape of the operation, even if there are few records or a single Save button.
+
+| Request | Author in JCB |
+| --- | --- |
+| Create a ticket, edit its details or maintain its tasks | Use attached Ticket and Task Admin Views, their generated editors and Field rules. Add a linked list or [normalised subform](normalized-subforms.md) to Ticket for related tasks. |
+| Show a conversation and send one reply | A Custom Admin View can display the thread and invoke the reply operation. Give the Reply row its own GUID and retain the selected ticket’s GUID. Route general ticket editing to Ticket. |
+| Attach a file or link two records | Use the [managed upload](media-files.md) or [relationship selector](modal-relationships.md). A separate link table needs its own Admin View, row GUID and GUID references to both endpoints. |
+
+Follow [application identities](application-identities.md) for the stored values and enabled GUID hooks. Verify the rows after each action, including that a failed link leaves both endpoints unchanged.
+
 ## 1. A controlling List and its dependent field
 
 **Outcome:** an edit form has `delivery_mode` with values `0` (Pickup) and `1` (Delivery). The `delivery_note` text field appears for Delivery. Changing back to Pickup hides it. This example deliberately **retains** the note for later reuse; consumers ignore it when mode is Pickup. A requirement to clear inactive data is a different persistence policy, not something to infer from visibility.

@@ -4,7 +4,7 @@ Use this workflow when a repeated editor represents rows in another application 
 
 **Project policy:** create a real **Admin View for every separately persisted child entity**, attach its database Fields and include that view in the component. The parent subform is another editor of those same rows. Menu visibility and API exposure are separate choices. Keep application rules consistent across the enabled editors.
 
-JCB deliberately gives advanced builders unrestricted extension points. Use the existing feature first; add application-specific behavior where an actual requirement calls for it. A normal JSON subform stores a parent column; the smart-subform recipe below instead uses the child table, its GUID relationship and the shared Data service.
+Use a JSON subform only for values belonging to a single parent record. Independently persisted children require their own table and [GUID relationship](application-identities.md) even when staff edit them only through a parent form. Use the shared Data service for this workflow.
 
 For the PHP class design behind this workflow, see [how JCB separates collection reconciliation from nested orchestration](../../super-powers/workflows/read-jcb-data.md#read-what-the-write-and-collection-functions-actually-promise).
 
@@ -20,7 +20,7 @@ For the PHP class design behind this workflow, see [how JCB separates collection
 ## Build the authoring graph
 
 1. Resolve the current target under the [version policy](../../standards/version-policy.md), then find the nearest complete [smart-subform reference](../../examples/reference-patterns.md#smart-subforms). Use [entity reuse](../../standards/entity-reuse.md) to Init/Pull its records and dependencies. Retain unchanged identities; give independent adaptations new identities and update their references coherently.
-2. Create or reuse the child Admin View, its real database Fields, application GUID and indexed parent relation. Include the child view in the component. Normally both parent and child retain numeric `id` primary keys and immutable row `guid` values; the child relation stores the parent's row GUID. Follow [application identities](application-identities.md) for GUID generation, indexes and copy behavior. Definition GUIDs identify blueprint records, not these application rows.
+2. Attach the parent and child Admin Views to the component. Each new entity must keep its numeric `id` and its own immutable `NOT NULL UNIQUE` row `guid`. The child's indexed parent Field must store the parent's GUID. Apply the [native GUID hooks](application-identities.md#wire-the-native-guid-hooks) on each standard editable view and verify the parent subform's separate write path.
 3. Reuse the repeated Field and its child controls, including the hidden child GUID. Match the control names to actual child columns. Attach it to the parent as a non-database field using the installed version's setting; the Demo attachment uses `list=2`. The child Admin View owns the stored schema, so do not introduce a competing parent JSON column.
 4. Keep expert storage (`store=6`) and provide **both** `on_get_model_field` and `on_save_model_field`. Adapt the table, parent link, repeated-field name and selected columns together as shown below. The inspected compiler enables expert modeling when both handlers are nonempty.
 5. Resolve the Data Factory and its `Data.Subform` dependencies through the imported Power definitions and providers. Retain the Super Power key in authored PHP so JCB resolves the class and its dependencies. The standard handlers are sufficient callers; create a custom Power only for additional behavior the application actually needs.
@@ -88,13 +88,13 @@ The ordinary form needs a complete child collection and a valid parent identity.
 | --- | --- |
 | Non-array submitted collection | Converted to `[]`; can purge existing children. Validate collection shape for callers that can submit malformed input. |
 | Existing child omitted from the collection | Purged before remaining rows are written. This implements removal in the complete editor; a partial-update API must prepare its intended complete set or use a suitable partial-write operation. |
-| Supplied `guid`/`id` not owned by this parent | Treated as new: GUID regenerated or numeric ID reset to `0`. If the application requires rejection of cross-parent identities, enforce that requirement before mutation. |
+| Supplied `guid`/`id` not owned by this parent | Treated as new. The service regenerates the GUID or resets a numeric ID to `0`. |
 | Parent relation in a submitted row | Replaced with the supplied `linkValue`. Obtain it from the actual parent being edited. |
 | Empty collection after purge | Returns `true` without an upsert. |
 | Purge returns `false` | `purge()` does not propagate the delete result. Where checked failure handling is required, inspect the current Items implementation and verify deletion; an outer boolean alone does not establish success. |
 | Other `indexKey` name | Does not receive the GUID/ID ownership regeneration logic; inspect its semantics before substituting a business key. |
 
-Application permissions, stock invariants, revision checks and aggregate transactions are separate requirements. Apply them consistently to the parent editor, child Admin View and any enabled API/import path. When one requires an extension, reuse or compose the shared implementation and add the smallest necessary behavior; `Subform` accepts `ItemsInterface` for specialized consumers. A guarded adapter is an available design choice, not a prerequisite for every smart subform. Preserve the established GUID lifecycle; a control's new-row sentinel must not become a stored application GUID.
+**Project policy.** Use `guid` as the child identity and the persisted parent GUID as the link value. Before replacement or purge, reject a submitted existing child owned by another parent and any conflicting parent reference. Distinguish new-row sentinels from existing identities and never persist a sentinel. Test the parent editor, child Admin View and each enabled API/import path. Where a caller needs additional checks, reuse or compose the shared implementation. `Subform` accepts `ItemsInterface` for specialized consumers.
 
 For a get/save initiator problem, inspect the target compiler. In [Field Data::getData](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Compiler/Field/Data.php), `6.x@037752c7e6599aa4cec900138dfb61af7ee4ba8f`, the get-initiator branch tests `initiator_on_save_model` before decoding `initiator_on_get_model`. A get-only initiator is therefore not independently enabled by that inspected path. Verify the affected combination on the installed release. Field ACL filtering can also remove submitted data using `unset`; inspect that before changing persistence code.
 
@@ -124,7 +124,7 @@ Use [Playground package acceptance](validate-and-integrate.md) with a parent and
 
 - Create, reopen and edit the parent and its children; confirm both Admin Views show the same persisted rows and GUID relationship.
 - Add a child, remove one, clear the collection and save unchanged. Confirm an absent Field does not clear existing rows. Verify Save as Copy follows the chosen fresh-identity/copy policy.
-- Check the permissions and validation relevant to the feature. For an API/importer, also exercise its collection shape, ownership and partial-update contract.
+- Submit an existing child from another parent and check both collections for unintended changes, including deletions. Test permissions and validation. For an API/importer, also exercise its collection shape, ownership and partial-update contract.
 - For MultiSubform, add a new core row plus grandchild and compare the persisted link with the persisted core GUID; check the requested omission, removal and deletion behavior at each level.
 - If the feature has transaction, revision or inventory requirements, force the relevant failure/concurrent change and inspect committed rows. Test any promised partial-success message through each applicable caller.
 

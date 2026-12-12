@@ -1,19 +1,23 @@
-# Choose and preserve application identities
+# Require and preserve application GUIDs
 
-**Authority:** project policy for new applications; source-derived implementation boundaries are pinned below. Use this workflow before authoring tables, selectors, subforms, imports or APIs. It applies to runtime application data, alongside the separate [Package identity contract](../specification.md#typed-identities-and-supported-families).
+**Project policy.** Apply this requirement to every new component-owned entity and every new relationship between component-owned records, including additions to an existing application. Use it with the [component architecture review](component-architecture.md) before authoring Fields, views, subforms, imports or APIs. The [Package identity contract](../specification.md#typed-identities-and-supported-families) governs blueprint records separately.
 
 ## Contents
 
-- [Choose the relationship contract](#choose-the-relationship-contract)
-- [Author the GUID variant](#author-the-guid-variant)
-- [Support the numeric-ID variant](#support-the-numeric-id-variant)
+- [Require row GUIDs and GUID links](#require-row-guids-and-guid-links)
+- [Author the Fields](#author-the-fields)
+- [Maintain existing numeric links](#maintain-existing-numeric-links)
 - [Preserve identity through the save lifecycle](#preserve-identity-through-the-save-lifecycle)
 - [Verify the whole path](#verify-the-whole-path)
 - [Source and evidence limits](#source-and-evidence-limits)
 
-## Choose the relationship contract
+## Require row GUIDs and GUID links
 
-Recommend immutable application GUIDs for relationships between new application entities. This supports imports and exports without assuming identical auto-increment sequences in every database. Retain numeric Joomla primary keys for normal Table/controller/asset handling. Do not convert user IDs, access levels, quantities, money or every other integer into a GUID.
+1. **Every entity must have its own stored `guid`.** Keep Joomla's local numeric primary key `id`. Attach a persisted, immutable, nonempty `guid` Field with `NOT NULL` and a database `UNIQUE` constraint on `guid` alone. This includes independent, child, junction and internal records even when their menus are hidden or they have no current relationships.
+2. **Every internal relationship must store the target row's GUID.** Index the reference and match the target type and collation. Each junction row has its own GUID and a GUID reference to each endpoint. A public UUID alongside a numeric parent link fails this rule. Apply the same key to selectors, linked views, joins, subforms, seeds, imports and writes.
+3. **Preserve Joomla and external contracts.** Resolve a GUID to the local numeric ID when Joomla needs it for an edit task, route, Table or asset. Keep Joomla-managed user, access, category and other external keys in the format their owner requires. Quantities and business values have separate semantics.
+
+Only an explicit human instruction can authorize a departure for a specific entity, link or write path. Record the instruction, affected scope and alternative in the review. A local-only installation, an imported example or technical support for integer links grants no exception. Preserve [existing numeric contracts](#maintain-existing-numeric-links) during unrelated maintenance.
 
 | Layer | Product example | Rule |
 | --- | --- | --- |
@@ -24,41 +28,39 @@ Recommend immutable application GUIDs for relationships between new application 
 
 GUIDs aid data portability; database replication, conflict resolution, ownership and deletion propagation still need an explicit design. Keep typed relationships: a Variant's Product GUID must resolve in the Product table, not whichever table happens to contain that string. Enforce uniqueness per entity table rather than inventing one cross-table database constraint.
 
-## Author the GUID variant
+## Author the Fields
 
 For a Product with many Variants, create **both Product and Variant Admin Views**, attach them to the component and author these runtime columns through their Fields:
 
 | Table | Column | Contract |
 | --- | --- | --- |
 | Product | `id` | Retained Joomla numeric primary key |
-| Product | `guid` | Canonical immutable GUID with a database UNIQUE index |
-| Variant | `id`, `guid` | Local primary key plus its own immutable application identity |
-| Variant | `product_guid` | Indexed scalar GUID matching Product `guid`; not the Product Admin View's definition GUID |
+| Product | `guid` | Immutable application identity, `NOT NULL UNIQUE` |
+| Variant | `id`, `guid` | Local primary key and a separate immutable `NOT NULL UNIQUE` row GUID |
+| Variant | `product_guid` | Indexed GUID referencing Product `guid`. Many variants can refer to one product. |
 | Variant | `sku` | Separately defined business uniqueness |
 
 1. Search existing concrete GUID and relationship Fields before creating variants. Inspect XML, validation, save hooks and dependency closure; a readonly control is presentation, not server enforcement.
-2. Use a consistent string representation, such as lowercase hyphenated GUIDs in `VARCHAR(36)`, across both sides. Choose compatible charset/collation and inspect the emitted/installed schema. A `guid` Field with `indexes=2` has an ordinary Key setting; the compiler's `DatabaseUniqueGuid` registry name does not prove a SQL UNIQUE index. Use the explicit unique setting or maintained SQL and check the actual result.
+2. Use a consistent string representation, such as lowercase hyphenated GUIDs in `VARCHAR(36)`. Set the entity's own `guid` Field to Unique Key (`indexes=1`) and `null_switch=NOT NULL`. Use an ordinary key (`indexes=2`) for the many-to-one `product_guid` reference. Set its nullability according to whether the relationship is required. Verify the resulting columns and indexes in both generated and installed SQL. The compiler's `DatabaseUniqueGuid` registry alone proves no SQL constraint.
 3. Validate incoming nonempty GUIDs, reject nil/malformed identities, and protect existing identities from mutation. A hidden subform `0` new-row sentinel is a form convention to consume before persistence, not a valid stored GUID. Preserve valid existing supported UUID versions during migration; do not regenerate them to enforce a new allocation preference.
 4. Allocate missing new-row identities once using an appropriate secure GUID service. Keep retries and staged saves bound to that identity. Store and return the actual persisted identity; generic API creation can replace submitted GUIDs on the pinned compiler path below.
-5. Configure the relationship's scalar filter, selector, query and save lookup as strings. Validate target existence, access level and parent ownership before mutation. Decide whether parent deletion is prohibited, soft, cascading or explicitly detached; a form Field does not implement that decision.
+5. Configure the relationship's scalar filter, selector, query and save lookup as strings. Validate the target's existence, access and ownership before mutation. If an answer references a submission and also records its form, derive the form from the submission and reject conflicting inputs even when both GUIDs exist. Apply the invariant to every writer. Define the effect of parent deletion.
 6. Use [modal relationships](modal-relationships.md) for select/edit/new flows and [normalized subforms](normalized-subforms.md) if the parent also edits Variants inline. A separate-table subform still requires the Variant Admin View and its normal model contract.
 7. Seed parents first, capture persisted GUIDs, then create children. For coherent install SQL, verify both records and relations in a fresh install. Never use blueprint GUIDs or assumed local row numbers as seed relationships.
 
-If an existing `product_id` must remain for compatibility, derive it on the server from the selected Product GUID. Reject conflicting dual inputs rather than letting clients independently choose two parents. Keep the compatibility column only for an identified consumer and migrate it deliberately.
+## Maintain existing numeric links
 
-## Support the numeric-ID variant
+JCB can represent `variant.product_id → product.id`. Preserve an established numeric relationship when maintaining it. Keep its actual key type, index, selector, filters, access and deletion rules consistent. Converting existing data requires an explicitly authorized [GUID migration](guid-migration.md). If a new link needs a GUID absent from an existing target, identify the required migration before implementing that link. Do not silently introduce a numeric reference or rewrite the existing schema.
 
-A deliberate local-only relationship can store `variant.product_id → product.id`. Keep both Admin Views; use the exact parent integer type/range, index the relationship, use numeric selector/query filters and enforce the same ownership/ACL/deletion rules. The relationship contract changes; the package's definition GUIDs do not.
+For a legacy cross-installation import, load or create the destination Product, build a typed source-to-destination ID map using an established stable identity, and resolve children through that map. Never import a source `product_id=17` on the assumption that destination row 17 is the same Product. If no unambiguous matching identity exists, obtain a domain decision instead of matching similar titles.
 
-For cross-installation import of this variant, load or create the destination Product, build a typed source-to-destination ID map using an established stable identity, and resolve children through that map. Never import a source `product_id=17` on the assumption that destination row 17 is the same Product. If no unambiguous matching identity exists, obtain a domain decision instead of matching similar titles.
-
-Numeric and GUID variants are both supported. Prefer GUIDs when portable linkage is a requirement; preserve existing ID applications until an explicit [GUID migration](guid-migration.md) is reviewed and implemented.
+If an identified legacy consumer still needs `product_id` during migration, derive it on the server from the selected Product GUID. Reject conflicting dual inputs. Preserve existing valid row identities and verify the migration on a populated copy.
 
 ## Preserve identity through the save lifecycle
 
 Define these expectations in the maintained model/domain service, then verify every entry path:
 
-| Operation/input | Recommended application behavior |
+| Operation/input | Required application behavior |
 | --- | --- |
 | Create, GUID omitted/empty/null | Allocate once and return the persisted GUID |
 | Create, valid supplied GUID under an import/API contract | Preserve canonically if authorized and unique; do not promise this before inspecting the generated path |
@@ -70,11 +72,11 @@ Define these expectations in the maintained model/domain service, then verify ev
 
 **Pinned implementation boundary:** JCB `6.x@037752c7e6599aa4cec900138dfb61af7ee4ba8f` emits `RecordKeyFix` before `php_before_save`. It restores stored GUIDs for existing numeric IDs, clears an API-create GUID, and replaces empty/invalid/nonunique GUIDs. Therefore later `$data['guid']` alone cannot establish what the caller submitted. This protects ordinary generated identity but does not implement the stricter import-preservation/rejection contract above.
 
-When that contract is required, preserve and validate original mutation input at the correct maintained controller/model boundary (raw API body or administrator `jform`), separate it from route selectors, authorize the target, and restore only the validated intended identity in the supported hook before downstream save logic. Inspect the exact generated ordering. Keep recursive save guards bounded, retain any staged GUID and clear temporary state in `finally`. Do not copy source-specific hook code into a different version without checking its caller and lifecycle.
+Where the caller can supply an identity, validate the original input before normalization. Use [Field validation](field-validation.md) for form constraints. Enforce ownership and immutability in the shared operation for writers outside that form. Distinguish route selectors from submitted changes, authorize the target and preserve only the validated identity. Inspect the generated order and use the supported JCB hook for that caller. Keep any staged GUID through retries and clear temporary state in `finally`.
 
 ### Wire the native GUID hooks
 
-**Default for a JCB Admin View with its own persisted `guid` Field:** use the two shared Custom Code records together. The Field must be attached to the view and stored in its table. Keep Joomla's numeric `id`; do not put this generator on a foreign key such as `product_guid`, which must reference an existing parent.
+**Every standard editable Admin View for a new component-owned entity must enable both hooks below.** Attach the persisted `guid` Field first. Generate only the row's own `guid`. A relationship such as `product_guid` must receive the existing target GUID. A hidden menu does not exempt an editable view.
 
 Acquire [`setGUIDFormPower`](https://github.com/joomengine/packages/blob/4fd6ce1f2a11a478abb291d03a1a3b32ceeda5c9/src/custom_code/setGUIDFormPower/item.json), [`saveGUIDPower`](https://github.com/joomengine/packages/blob/4fd6ce1f2a11a478abb291d03a1a3b32ceeda5c9/src/custom_code/saveGUIDPower/item.json) and their referenced Super Powers from the configured catalogues. Use the actual records and dependencies, not token text alone or a second generator. The [Demo Country Admin View](https://github.com/joomengine/packages/blob/4fd6ce1f2a11a478abb291d03a1a3b32ceeda5c9/src/admin_view/6acc4069-1c33-4470-85a6-07bc9bb16d10/item.json) is a native example with both flags enabled.
 
@@ -89,13 +91,13 @@ If either field already contains code, preserve it and place the block once in t
 
 ## Verify the whole path
 
-Run the same simple Product/Variant scenario for the selected key contract. Record static, generated and installed results separately:
+Check every new table and relationship in the saved JCB records, compiled installer and installed database. Record each stage separately. Exercise the following cases with the real entities, using Product and Variant as the example.
 
-- Create two parents and children; save/reopen and inspect the raw stored key and installed indexes.
-- Select, clear, reselect, edit and linked-New through the modal; verify titles, filters and no overwrite of failed-save input.
-- Attempt malformed/missing/unauthorized parent selection and identity mutation; confirm the expected error and unchanged rows.
+- Create two parents and children. Reopen them and inspect the raw stored references and installed indexes. Verify each reference joins to the correct target's `guid` and the expected parent. For junctions check both endpoints and the junction's own GUID.
+- When a modal is present, select, clear, reselect, edit and use linked-New. Check titles, filters and recovery of failed-save input.
+- Attempt a malformed, missing or unauthorized parent, a valid but conflicting owner and an identity mutation. Verify errors and unchanged rows.
 - Exercise omission/null/empty/uppercase/duplicate/create/edit/Copy cases through the actual administrator and enabled API/import paths. Verify Copy never adopts the original parent's children.
-- Import/export the graph to a second instance with different numeric IDs; assert stable GUID linkage or the explicit numeric remapping result.
+- For data exchange, import the graph on a second instance with different numeric IDs. Verify stable GUID linkage and any required legacy remapping.
 - Test two simultaneous creates/imports against the uniqueness constraint; application prechecks alone do not prove race safety.
 
 ## Source and evidence limits

@@ -11,7 +11,8 @@ These guides explain how JCB records become an application. Read the [package co
 | Define a component, attach views, configure options/dashboard/router or release an update | [Component assembly](component.md) |
 | Build a database-backed CRUD screen, organize fields/tabs or control list presentation | [Admin Views](admin-views.md) |
 | Choose form input, storage, application relationships or validation | [Fields and relationships](fields-and-relationships.md) |
-| Choose application GUIDs and configure selection/edit/default behavior | [Application identities](../workflows/application-identities.md), [modal relationships](../workflows/modal-relationships.md) |
+| Assign table ownership and review custom actions | [Component architecture](../workflows/component-architecture.md) |
+| Implement application GUIDs and configure selection/edit/default behavior | [Application identities](../workflows/application-identities.md), [modal relationships](../workflows/modal-relationships.md) |
 | Persist repeated rows to separate child entities | [Normalized subforms](../workflows/normalized-subforms.md) |
 | Add complete managed file uploads, image cropping and display | [Files and images](../workflows/media-files.md) |
 | Expose list/item operations and inspect generated API routes | [API selection](api-selection.md) |

@@ -2,7 +2,9 @@
 
 A [`site_view`](../reference/site_view.md) renders a frontend page; a [`custom_admin_view`](../reference/custom_admin_view.md) renders a custom backend page. They are distinct from a database-backed [Admin View](admin-views.md). Each has its own GUID and must be attached through the appropriate [component child](component.md#attach-views-through-full-linking-records). A [`dynamic_get`](../reference/dynamic_get.md) supplies data; [`layout`](../reference/layout.md) and [`template`](../reference/template.md) hold reusable presentation code. None of these records alone creates the application's write model or permission policy.
 
-For a build, follow the [Dynamic Get and presentation workflow](../workflows/dynamic-get.md). Configure ordinary data loading, relationships and restrictions in Dynamic Get, then render its results through connected templates and layouts. Inspect the [reference patterns](../../examples/reference-patterns.md#dynamic-gets-and-presentation) before writing replacement query or view plumbing. JCB deliberately leaves advanced application design open; custom PHP remains available for requirements beyond the configured query, with responsibility for its correctness in the authored source.
+**Project policy.** Before adding a Custom Admin View, apply the [component architecture](../workflows/component-architecture.md). Identify the data to display, the owning Admin Views and any narrowly scoped action. A dashboard can coordinate existing records. Route full record creation and editing to the owning Admin View. A parallel editor requires explicit human authorisation even when its writes run through AJAX, a controller or a Power.
+
+For a build, follow the [Dynamic Get and presentation workflow](../workflows/dynamic-get.md). Configure ordinary data loading, relationships and restrictions in Dynamic Get, then render its results through connected templates and layouts. Inspect the [reference patterns](../../examples/reference-patterns.md#dynamic-gets-and-presentation) before writing replacement query or view plumbing.
 
 Make all authored interface text, including buttons and accessible labels, translatable in every Site View, Template and Layout. Follow the complete [language-string workflow](../workflows/language-strings.md) for Text/JPK references, per-file imports, HTML separation, collection, filters, spreadsheet export/import and runtime verification.
 
@@ -109,6 +111,8 @@ The script executes in the generated presentation file before its markup, not in
 After saving, reopen both fields, compile and inspect the generated file: preparation must precede the markup within one valid PHP opening section. Lint it, install, and render the actual consumer including nested layouts and empty inputs. Remove temporary tracing probes and regenerate. Do not fix tag/scope errors only in compiled output.
 
 ## Author and prove the page
+
+For each Custom Admin View, trace every action from the visible control through the task, model or Power to the tables and columns it changes. Include indirect writes and record which Admin View owns each table. Verify [row GUIDs and relationship keys](../workflows/application-identities.md) in the stored result. Test that a reply, upload or link action cannot also change unrelated parent fields. A read-only page must leave application records unchanged.
 
 1. Define URL/menu entry, user/access expectations, single/list result shape, empty/not-found behaviour and the exact target Joomla/PHP versions.
 2. Reuse or create the Dynamic Get and required table/view references. Configure explicit selections, joins, restrictions, ordering and hook flags. Review result cardinality before writing presentation code.

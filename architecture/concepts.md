@@ -7,15 +7,15 @@ Joomla Component Builder (JCB) turns connected authoring records into a Joomla e
 | Building block | Role and connection |
 | --- | --- |
 | Field Type → Field | A Field Type defines the kind of control and its supported properties; a concrete Field configures an actual application value/control. |
-| Fields → Admin View | An Admin View defines application data and its conventional **backend** list/edit management. Attach it to the component with the required fields, access and persistence configuration. |
+| Fields → Admin View | Attach a standard Admin View for each component-owned table. It owns the schema, Fields, permissions and generated administrator list, edit and save behaviour. |
 | Admin View → Dynamic Get | A Dynamic Get retrieves data from an Admin View's table, with selected fields, relationships, filters and ordering. It can provide a main item/list or additional data. |
 | Dynamic Get → Site View | A Site View presents that data on the **frontend**. Attach the getter and the Site View to their actual consumers, including component/menu/router configuration. |
-| Dynamic Get → Custom Admin View | A Custom Admin View presents a custom **backend** page using a query/presentation structure like a Site View. It is not the conventional Admin View/table definition. |
+| Dynamic Get → Custom Admin View | A Custom Admin View can present existing data or coordinate a specific workflow across records. Use the owning Admin Views for normal editing. |
 | View → Templates and Layouts | The view composes the page; Templates provide page sections and Layouts provide reusable rendering fragments. They render supplied data rather than automatically fetching it. |
 | Hooks → Powers and Libraries | Native code hooks call additional behavior. Super Powers supply reusable PHP classes; Joomla Powers resolve Joomla class references; Libraries/files supply required assets and external dependencies. |
 | Component associations → Compiler → Extension | The component assembles the selected records and settings. Compilation produces installable Joomla output. Preserve the authoring graph so fixes survive regeneration. |
 
-**The usual data path:** Fields and Admin Views define the data → Dynamic Gets retrieve it → Site Views show it on the frontend, or Custom Admin Views show it on the backend → Templates and Layouts compose the presentation.
+**Project policy.** Start with the [component architecture](../packages/workflows/component-architecture.md). For administrator work, follow Fields → attached Admin View → generated list, edit and save. In new component-owned tables keep Joomla's numeric primary key, give each row its own immutable GUID and store the related row's GUID for links between these tables. Follow [application identities](../packages/workflows/application-identities.md) for new links, indexes, save hooks and legacy contracts.
 
 Dynamic Get also supports an existing database table or custom PHP as its source. Use those capabilities when appropriate rather than forcing every page into a table query. For example, the immediate importer's getter supplies session-owned upload state, while the queued importer also retrieves saved queue rows. Neither exception changes the normal Admin View → Dynamic Get → presentation relationship.
 
@@ -25,8 +25,9 @@ Dynamic Get also supports an existing database table or custom PHP as its source
 | --- | --- |
 | Maintain application records in administrator | Fields, Admin View and component association, then generated CRUD. |
 | Show those records on a public page | Dynamic Get plus Site View, Templates/Layouts and required route/access configuration. |
-| Provide a custom administrator screen | Dynamic Get plus Custom Admin View, Templates/Layouts and the required actions. |
-| Upload, map and immediately apply a spreadsheet | The [native immediate importer](../packages/workflows/translation-import.md#author-the-native-jcb-graph): session-state getter, Custom Admin View, upload Template, mapping Layouts, Ajax/controller hooks and existing Powers. |
+| Tailor an administrator editor | Configure the owning Admin View’s Fields, conditions, tabs, linked views, subforms, layout and toolbar actions. |
+| Review a ticket conversation and reply | A Custom Admin View may assemble the conversation and submit a reply. Open the Ticket Admin View to edit ticket details. |
+| Upload, map and immediately apply a spreadsheet | The [native immediate importer](../packages/workflows/translation-import.md#author-the-native-jcb-graph) coordinates upload and mapping in a Custom Admin View. Delegate row writes to the import operation for the owning entities. |
 | Queue a spreadsheet for later processing | The [native Demo queue](../packages/workflows/staged-import.md#native-record-map): the same presentation approach plus managed Files, persisted jobs/messages and an installed, enabled console processor. |
 
 Keep data retrieval in Dynamic Get when it expresses the requirement. Put presentation in the view, Templates and Layouts, and additional algorithms in cohesive Powers with real callers. A small page does not need extra services merely to wrap JCB-generated behavior.

@@ -4,10 +4,10 @@
 
 ## Setup and cases
 
-Use a small JCB-authored component with two related Admin Views, for example a reference category and an item. Use the application's actual ID/GUID relationship design rather than adding a test-specific relationship system.
+Use a small JCB-authored component with two related Admin Views, for example a reference category and an item. For a new fixture, use [row GUIDs and a GUID relationship](../../packages/workflows/application-identities.md). For a legacy fixture, preserve and record its existing contract.
 
 1. Compile and install the bare component in the authoring workspace. Through supported application forms, create a few identifiable records in both views and verify their relationship and save/reload behaviour.
-2. Configure **Add MySQL install = Yes → Table** in both Admin Views. Select the actual installed tables and review the populated maps. Retain IDs, GUIDs where present, relationship values, required application fields, access/ordering/state. Omit incidental source-site audit/lock fields only where target defaults permit it. Save and reopen both configurations.
+2. Configure **Add MySQL install = Yes → Table** in both Admin Views. Select the actual installed tables and review the populated maps. Retain IDs, application GUIDs, relationship values, required application fields, access/ordering/state. Omit incidental source-site audit/lock fields only where target defaults permit it. Save and reopen both configurations.
 3. Compile and retain installer A. Inspect its SQL: correct destination tables, expected rows, selected columns, no omitted audit/asset values or private data. Record any effective SQL tweak that limits/disables rows.
 4. Change one distinctive application value through the supported application form; compile installer B. Verify B contains the new value and A remains unchanged. This checks compilation-time snapshot behaviour rather than assuming the selected table is read once when configured.
 5. Install B on a separate compatible Joomla site without this component. Verify row counts, identities, relationships, ordering, access/publication behaviour, and representative administrator/site rendering. Save/reload a seeded record to check normal edit behaviour. Do not count an update of the populated authoring installation as this test.

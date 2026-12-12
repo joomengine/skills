@@ -10,6 +10,8 @@ When asked to build with JCB, keep implementation within **JCB's native authorin
 
 Author new Fields, views, Powers and relationships through JCB in Playground, or through an authorized native definition repository/MCP route followed by JCB import, compilation and Playground validation. Editing a serialized JCB definition is not the same as hand-coding generated Joomla output.
 
+Before adding an editor or writer, apply [component architecture](../packages/workflows/component-architecture.md). Delegating a full alternative editor to a Power, plugin, JavaScript or AJAX still bypasses the standard Admin View.
+
 Use Fields, Admin Views, Dynamic Gets, Site/Custom Admin Views, Templates, Layouts, supported hooks and Custom Code for their intended responsibilities. Super Powers, JCB-authored plugins/modules, supported compiler plugins and configured libraries/files/assets remain legitimate parts of the architecture when their maintained source and dependencies participate in the reproducible build. Custom PHP and external library dependencies are not themselves a departure; a parallel implementation maintained outside that build is.
 
 Prefer this native path and explain its benefits when a separate implementation is proposed:

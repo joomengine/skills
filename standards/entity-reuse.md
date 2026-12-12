@@ -68,7 +68,7 @@ For a manually authored new GUID-based entity, use a cryptographically generated
 
 ## Separate definition identity from application identity
 
-**Project policy, clarified 2026-11-09:** recommend stable application GUIDs for relationships between new application entities, especially for import/export, cross-site data movement and external integrations. Keep Joomla's numeric primary keys and core-managed user, asset and access identities. Deliberate numeric-ID application relationships remain supported; document their portability boundary instead of silently converting an existing system.
+**Project policy.** Every new component-owned entity requires a stable application GUID. Use the target row GUID for all new relationships between those entities. Keep Joomla numeric primary keys and core-managed user, asset and access identities. An existing reference that uses local IDs needs adaptation or a documented legacy boundary. Check [component ownership](../packages/workflows/component-architecture.md) before reusing its editor or writer.
 
 | Identity | Example | Meaning |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ For a manually authored new GUID-based entity, use a cryptographically generated
 
 A Field definition GUID never becomes the value of that Field in every business row. Keep the portable blueprint graph and runtime data graph separate. GUID links avoid rebasing relationship values when local numeric IDs change; they do not configure database replication, resolve conflicting writes, or guarantee performance by themselves. Index the actual lookups and design synchronization separately.
 
-Use [application identities](../packages/workflows/application-identities.md) for GUID and numeric variants, [modal relationships](../packages/workflows/modal-relationships.md) for controls and routing, and [GUID migration](../packages/workflows/guid-migration.md) for an existing application.
+Use [application identities](../packages/workflows/application-identities.md) for mandatory GUID links and legacy compatibility, [modal relationships](../packages/workflows/modal-relationships.md) for controls and routing, and [GUID migration](../packages/workflows/guid-migration.md) for an existing application.
 
 ## Acquire the smallest useful graph
 

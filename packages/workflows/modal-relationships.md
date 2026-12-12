@@ -4,7 +4,7 @@ Use a managed relationship when users need to choose an existing entity, create 
 
 If the requirement is full-page navigation to a related record and back, rather than selection in the still-open form, use [Return to origin](return-to-origin.md).
 
-Choose [application identities](application-identities.md) first. The default for a new application relationship is a stored row GUID, while each Joomla table keeps its numeric primary key. A blueprint definition GUID is not a selected application value.
+Apply [application identities](application-identities.md) first. Every new relationship between component-owned records must store the selected row's `guid`. Keep the numeric `id` for Joomla's local record operations. The Field's own definition GUID identifies the blueprint record.
 
 ## Reuse the complete relationship
 
@@ -48,7 +48,9 @@ Choose [application identities](application-identities.md) first. The default fo
 
 The Country names are this reference's entity names; adapt them together for the requested relationship. `###component###` is a compiler placeholder to preserve in portable source. XML query separators use `&amp;`. The specimen uses the shared ModalSelect Field Type `a1cdb0a5-517c-425c-998a-333e92af3e32`.
 
-| Setting | GUID relationship | Deliberate numeric relationship |
+Use the GUID column below for new internal links. The numeric column documents [compatibility with existing contracts](application-identities.md#maintain-existing-numeric-links).
+
+| Setting | Required GUID relationship | Existing numeric relationship |
 | --- | --- | --- |
 | Stored relationship | String matching the target row's `guid`, indexed | Integer matching the target row's `id`, indexed |
 | `sql_title_table` / `sql_title_column` | Actual target table and display column | Same target table and display column |
@@ -60,7 +62,7 @@ The Country names are this reference's entity names; adapt them together for the
 
 `{id}` in a modal URL means the selected control value; in the GUID case it is a GUID despite the placeholder's spelling. Do not cast it to an integer. Likewise a generated custom selector's `ID` token can represent `guid`; inspect its declared key before substituting `a.id`.
 
-The Field specimen's `VARCHAR(255)`, nullable and ordinary-index settings are observed configuration, not mandatory settings for every GUID column. Choose matching relationship types and explicit target uniqueness under the identity policy.
+The specimen's `VARCHAR(255)`, nullable and ordinary-index settings describe the selector. Match the reference type to the target and enforce required or optional selection consistently. The target's own `guid` must be `NOT NULL UNIQUE`. Never generate a new GUID in the selector to stand in for a missing target.
 
 ## Reuse the target controller behavior
 
@@ -81,7 +83,7 @@ If the intended default is missing:
 1. Decode the actual `init_defaults` using the generated model's contract and compare its keys with the saved child Fields. A hint named `product` does not populate a Field named `product_guid` automatically.
 2. Correct the source mapping. If the target needs a default adapter, apply it only to a fresh administrator GET with no existing child identity, submitted form data or failed-save recovery state; accept only the intended default keys.
 3. Resolve the parent and apply the required create/parent access checks. A URL hint is not authorization. A numeric `refid` fallback needs its own parent lookup; it is not a GUID string.
-4. Fill only an empty relationship and preserve posted choices. Save through the normal child model so the relationship's validation also covers enabled API/import callers.
+4. Fill only an empty relationship with the resolved parent GUID and preserve posted choices. Save through the normal child model. Check ownership at the write boundary for each enabled caller, including imports that bypass the form.
 
 The Clothing Store handover reported a `product` versus `product_guid` mismatch in its linked-New path. Treat that as a diagnostic example: compare the actual names before adding custom code to an otherwise working reference pattern.
 
@@ -89,13 +91,13 @@ The Clothing Store handover reported a `product` versus `product_guid` mismatch 
 
 | Case | Check |
 | --- | --- |
-| Select/reopen | Persist the selected key unchanged and display the target title |
+| Select/reopen | Inspect the stored value, confirm it equals the selected target's row GUID for an internal link and display its title |
 | Clear/reselect/cancel | Follow required/null rules; cancel retains the previous selection |
 | Edit selected target | Resolve the right numeric row and retain checkout/ACL behavior |
 | New target/return | Return the new persisted key/title without confusing blueprint GUIDs |
 | Linked child New, when enabled | Preselect the intended parent; preserve user choice and failed-save recovery |
 | Filters and queries | Match the same key/type used by storage and selection |
-| Inaccessible or invalid target | Follow the relationship's access/validation policy without unrelated writes |
+| Inaccessible, invalid or wrong-parent target | Reject the selection before writing, even if the submitted GUID exists |
 | Restricted user | Exercise the enabled selection, create and edit actions under the intended permissions |
 | Multiple selectors for the same target | Exercise each key/title variant's list and saved-return paths |
 
