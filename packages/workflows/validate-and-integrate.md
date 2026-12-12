@@ -39,7 +39,9 @@ bash tools/validate-package-repository.sh /absolute/path/candidate \
   --with /absolute/path/joomla-fieldtypes
 ```
 
-The tool's candidate-first input order is not proof of JCB's effective repository order. It reads the supplied local bytes without fetching or asserting freshness. Exit `1` identifies malformed/unsafe input; exit `2` identifies unresolved references. Add `--report NEW_REPORT_FILE` for retained provenance/order, selected/shadowed occurrences and findings. Read [Tools](../../tools/README.md) for accepted external catalogue shapes and incomplete coverage, including local database-ID links and token-derived dependencies. Inspect the selected root's closure, reverse users of changed shared records, embedded code references and external dependencies. Missing references remain unresolved until a known source is checked; do not omit them or silently weaken the application to pass validation.
+For new data components also run the [separate component profile](../../tools/README.md#check-a-new-components-architecture) on the resolved export. Its exit codes and scope differ from the Package validator. Trace unlisted tables, undeclared links and Custom Admin View writes through the [architecture review](component-architecture.md#demonstrate-compliance).
+
+The Package validator's candidate-first input order is not proof of JCB's effective repository order. It reads the supplied local bytes without fetching or asserting freshness. Exit `1` identifies malformed/unsafe input; exit `2` identifies unresolved references. Add `--report NEW_REPORT_FILE` for retained provenance/order, selected/shadowed occurrences and findings. Read [Tools](../../tools/README.md) for accepted external catalogue shapes and incomplete coverage, including local database-ID links and token-derived dependencies. Inspect the selected root's closure, reverse users of changed shared records, embedded code references and external dependencies. Missing references remain unresolved until a known source is checked; do not omit them or silently weaken the application to pass validation.
 
 ## 2. Configure acquisition and external sources
 

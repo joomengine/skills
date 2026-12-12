@@ -103,6 +103,79 @@ expect 1 'empty raw asset is rejected by JCB reader compatibility check' "${comm
 printf '0' > "$work/package/$asset"
 expect 1 'literal zero raw asset is PHP-empty and rejected' "${command[@]}"
 reset
+# Mutate a disposable copy of the transport fixture. These are policy checks, not new import constraints.
+if command -v php >/dev/null 2>&1 && php -r 'exit(extension_loaded("simplexml") ? 0 : 1);'; then
+	profile=(php "$root/tools/check-component-architecture.php" "$work/package" "$component")
+	view_item="$work/package/src/admin_view/$view/item.json"
+	edit "$view_item" '.add_php_getform=1 | .php_getform="[CUSTOMCODE=setGUIDFormPower]" |
+		.add_php_before_save="1" | .php_before_save="[CUSTOMCODE=saveGUIDPower]"'
+	expect 1 'a valid transport fixture still lacks a row GUID' "${profile[@]}" --no-links
+	edit "$field_item" '.xml="<field type=\"text\" name=\"guid\" />" | .datatype="VARCHAR" |
+		.datalenght="Other" | .datalenght_other="36" | .indexes="1" | .null_switch="NOT NULL"'
+	expect 0 'standalone entity with row GUID and enabled hooks' "${profile[@]}" --no-links
+	edit "$view_item" '.add_php_getform=0'
+	expect 1 'disabled getForm hook cannot pass on token text' "${profile[@]}" --no-links
+	edit "$view_item" '.type=2'
+	custom_map="$work/package/src/joomla_component/children/$component/component-custom-admin-views.json"
+	desk=00000000-0000-4000-8000-000000000043
+	printf '{"joomla_component":"%s","addcustom_admin_views":[{"customadminview":"%s"}]}\n' "$component" "$desk" > "$custom_map"
+	expect 0 'read-only and custom views prompt a writer review' "${profile[@]}" --no-links
+	grep -Fq 'REVIEW: Note is read-only' "$work/output"
+	grep -Fq "Custom Admin View $desk" "$work/output"
+	edit "$custom_map" '.addcustom_admin_views|=tojson'
+	expect 2 'an unreadable custom attachment map cannot pass' "${profile[@]}" --no-links
+	rm "$custom_map"
+	edit "$view_item" '.type=1 | .add_php_getform=1 | .php_before_save=""'
+	expect 1 'enabled save hook with missing token fails' "${profile[@]}" --no-links
+	edit "$view_item" '.php_before_save="[CUSTOMCODE=saveGUIDPower]"'
+	edit "$field_item" '.indexes=2'
+	expect 1 'ordinary index cannot enforce row uniqueness' "${profile[@]}" --no-links
+	edit "$field_item" '.indexes=1 | .null_switch="NULL"'
+	expect 1 'nullable row GUID fails' "${profile[@]}" --no-links
+	edit "$field_item" '.null_switch="NOT NULL"'
+	edit "$child" '.addfields["0"].alias=1'
+	expect 1 'alias placement cannot provide the row GUID' "${profile[@]}" --no-links
+	edit "$child" '.addfields["0"].alias=0 | .addfields["0"].list=2'
+	expect 1 'non-database GUID placement fails' "${profile[@]}" --no-links
+	# Fixture-only self-reference. Field name alone says nothing about the stored key.
+	relation=00000000-0000-4000-8000-000000000042
+	relation_item="$work/package/src/field/$relation/item.json"
+	mkdir -p "$(dirname "$relation_item")"
+	jq --arg id "$relation" '.guid=$id | .indexes=2 |
+		.xml="<field type=\"ModalSelect\" name=\"parent\" sql_title_key=\"guid\" />"' "$field_item" > "$relation_item"
+	edit "$child" ".addfields[\"0\"].list=1 | .addfields[\"1\"]={field:\"$relation\",list:1}"
+	expect 0 'indexed typed parent GUID and selector agree' "${profile[@]}" Note.parent=Note
+	expect 1 'unattached target fails' "${profile[@]}" Note.parent=Missing
+	expect 1 'row identity cannot double as a relationship' "${profile[@]}" Note.guid=Note
+	edit "$relation_item" '.store=1'
+	expect 1 'JSON storage cannot supply a scalar GUID link' "${profile[@]}" Note.parent=Note
+	edit "$relation_item" '.store=0 | .datatype="BIGINT"'
+	expect 1 'numeric reference fails even with a GUID selector and row GUID' "${profile[@]}" Note.parent=Note
+	edit "$relation_item" '.datatype="VARCHAR" | .indexes=0'
+	expect 1 'unindexed relationship fails' "${profile[@]}" Note.parent=Note
+	edit "$relation_item" '.indexes=2 | .xml |= sub("guid";"id")'
+	expect 1 'numeric modal selector fails even with string storage' "${profile[@]}" Note.parent=Note
+	edit "$relation_item" '.xml="<field name=\"id\" type=\"text\" />"'
+	expect 1 'Joomla primary key cannot be declared as a GUID link' "${profile[@]}" Note.id=Note
+	edit "$relation_item" '.xml="<field name=\"parent\" type=\"text\" multiple=\"true\" />"'
+	expect 1 'multiple control fails the scalar link profile' "${profile[@]}" Note.parent=Note
+	edit "$relation_item" '.xml="<field name=\"parent\" type=\"text\" filter=\"INT\" />"'
+	expect 1 'explicit integer filter fails on a GUID link' "${profile[@]}" Note.parent=Note
+	edit "$relation_item" '.xml="<field name=\"parent\" type=\"ModalSelect\" sql_title_table=\"#__###component###_note\" sql_title_key=\"guid\" urlSelect=\"index.php?titleKey=id\" />"'
+	expect 1 'numeric modal route contradicts GUID title key' "${profile[@]}" Note.parent=Note
+	expect 1 'internal modal with component placeholder cannot be left undeclared' "${profile[@]}" --no-links
+	edit "$relation_item" '.xml |= sub("titleKey=id";"titleKey=guid")'
+	expect 0 'declared internal modal with GUID route passes' "${profile[@]}" Note.parent=Note
+	edit "$relation_item" '.xml="<!DOCTYPE field><field name=\"parent\" />"'
+	expect 2 'unsupported Field XML cannot produce a pass' "${profile[@]}" Note.parent=Note
+	mv "$relation_item" "$work/outside.json"
+	ln -s "$work/outside.json" "$relation_item"
+	expect 2 'component check refuses an out-of-tree Field' "${profile[@]}" Note.parent=Note
+	grep -Fq 'out-of-tree' "$work/output" || { printf 'Missing path confinement diagnostic.\n' >&2; exit 1; }
+	reset
+else
+	printf 'SKIP: component architecture regressions require PHP and SimpleXML.\n'
+fi
 # Generator rejects executable expressions and never includes inspected PHP.
 if command -v php >/dev/null 2>&1 && php -r 'exit(extension_loaded("tokenizer") && extension_loaded("simplexml") ? 0 : 1);'; then
 	source_dir="$work/source"; base="$source_dir/libraries/vendor_jcb/VDM.Joomla/src"
