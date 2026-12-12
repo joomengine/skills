@@ -4,7 +4,7 @@
 
 ## Inputs and maintained deliverables
 
-Require the exact installed schema/version, entity and relationship inventory, every writer, identity validation policy, a privately retained restorable backup and a reviewed target schema. Inspect exported JSON/replay/payment references as well as relational columns. Write the migration as maintained application Powers/installer hooks and durable versioned SQL or assets in JCB; never make an installed-only database patch the source of truth.
+Require the exact installed schema/version, entity and relationship inventory, every writer, identity validation policy, a privately retained restorable backup and a reviewed target schema. Inspect exported JSON/replay/payment references as well as relational columns. Check [what the schema checker already covers](extension-upgrade.md#choose-where-sql-belongs). Keep additional migration work in maintained JCB definitions, application Powers or installer hooks. Use versioned SQL only for a verified remaining transition. Never rely on an installed-only patch.
 
 Keep numeric primary keys, Joomla asset/user/access identities, business values and historical snapshots. Use additive GUID columns and links first. Do not replace a live application's identity model merely because new projects recommend GUID relationships.
 
@@ -23,7 +23,7 @@ The migration must stop before writes if the graph cannot be resolved. Do not pa
 
 | Phase | Action and success condition |
 | --- | --- |
-| Additive schema | Add nullable identity/link columns using maintained migration SQL; verify actual schema after each DDL stage |
+| Additive schema | Stage nullable identity/link columns through the maintained schema and migration path. Verify the actual schema after each DDL stage. |
 | Backfill entities | Set planned canonical identities, preserving existing IDs and values |
 | Backfill links/payloads | Apply the typed mapping to relationships and known serialized references; reject unknown shapes |
 | Validate | Check uniqueness, parent existence, snapshots, compatibility mirrors and replay results against the plan |
@@ -53,6 +53,6 @@ Test a copied old-version site with representative synthetic relationships and s
 5. Failures after additive DDL and during data application have a documented, exercised resume/restore result.
 6. Administrator, subform, API and importer reads/writes use the new relationship contract; compatibility mirrors cannot diverge.
 7. Historical snapshots and payment/idempotency results retain their original business meaning.
-8. Fresh install, upgraded install and subsequent update each pass their own checks. Two compilations retain the required historical migration SQL.
+8. Fresh install, upgraded install and subsequent update each pass their own checks. Two compilations retain every required migration, including any necessary historical SQL.
 
 Deliver maintained source, migration version, artifact hashes, exact runtime versions and a sanitized result matrix. Keep the private journal/backup separate. The contribution handover's Clothing Store migration is a reported example of this architecture, with additional application-specific assumptions; the companion archives were not supplied to this documentation task, so their restore/replay/runtime claims are not independently certified here.

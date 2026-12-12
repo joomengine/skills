@@ -25,7 +25,8 @@ For the affected feature, include the focused acceptance cases rather than treat
 | Immediate or staged application import | [Import router](imports.md): actual shared services, mapping, reader/row failures, partial-write policy, replay, cleanup and processor invocation when queued |
 | Extrusion | [Schema harvest](extrusion.md): pairing, deterministic identities, shared Field effects, compound indexes/defaults and actual generated SQL |
 | API | [API selection](../models/api-selection.md): inspect every generated route, enabled plugin, authenticated/restricted requests, write allowlist and PATCH omission/null handling |
-| GUID upgrade or compiler prerequisite | [Migration](guid-migration.md), [compiler plugins](compiler-plugins.md): preserved graph/history, failure/recovery, plugin activation and consecutive builds retaining update SQL |
+| First component build or new version | [Component releases](extension-upgrade.md). Check both Dash & Install routes, version and changelog, enabled XML feed, ZIP URL and all saved MySQL rows after compilation. Verify fresh install and any supported upgrade separately. |
+| GUID upgrade or compiler prerequisite | [Migration](guid-migration.md), [compiler plugins](compiler-plugins.md): preserved graph/history, failure/recovery, plugin activation and consecutive builds retaining any required migration |
 
 Use synthetic fixtures and label static, isolated, generated and installed results separately. The [contribution review](../evidence/clothing-store/documentation-review.md) records which prior observations were supplied as reports and which source was independently inspected; it is not a live runtime receipt.
 

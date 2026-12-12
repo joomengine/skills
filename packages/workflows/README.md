@@ -13,6 +13,7 @@ Start with the [package contract](../specification.md), then choose the task bel
 | Use conditional fields, menu options or native admin actions | [Everyday authoring](admin-authoring-patterns.md) | Saved and consumed settings, not just displayed controls |
 | Open related edit/create forms and return to the initiating Admin View | [Return to origin](return-to-origin.md) | Native Joomla task, generated receiver and verified round trip |
 | Design meaningful dashboard shortcuts and administrator navigation | [Dashboard and menus](../models/component.md#choose-dashboard-shortcuts-by-work-frequency) | Only the intended tiles and menu entries, with independent access checks |
+| Configure the first component release | [Installer and release defaults](extension-upgrade.md) | Both installer routes wired, release row saved, XML feed and ZIP URL checked separately |
 | Preserve records during an extension upgrade | [Two-version upgrade](extension-upgrade.md) | Retained A/B artifacts, observed schema and rows after upgrade, reinstall and clean install |
 | Maintain modules, plugins, routing, lifecycle hooks and CLI | [Extension toolchain](extension-toolchain.md) | Source-owned changes and checks in the exact installed consumer |
 | Move to another supported Joomla/JCB/PHP target | [Migrate the target](migrate-target.md) | Explicit compatibility changes and fresh-install/upgrade evidence |
