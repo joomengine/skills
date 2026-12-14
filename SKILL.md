@@ -5,7 +5,9 @@ description: "Build complete, stable, runnable Joomla extensions from user requi
 
 # JoomEngine JCB skills
 
-Read [AGENTS.md](AGENTS.md) for the operating contract. Identify the requested artifact, supported Joomla/JCB/PHP versions and authoritative repository before editing. Read the selected module's scope and verification status; load references only for the affected fields or relationships.
+Read [AGENTS.md](AGENTS.md) for the operating contract. Identify the requested artifact, supported Joomla/JCB/PHP versions and supplied project before editing. Read the selected module's scope and verification status. Load references only for the affected fields or relationships.
+
+For a new build from a brief or documentation, start in [Playground with JCB + MCP](https://playground.joomengine.org/?deploy=jcb-mcp&start=0). Resume a supplied Playground package or an explicitly selected site in place. Follow [workspace selection](workflows/mcp.md#choose-the-current-implementation) for existing Joomla, local Docker or Desktop. Unless the user requests a different result, return a verified, editable **Complete site** ZIP with [instructions to reopen it](workflows/delivery.md#preserve-and-restore-a-complete-playground-site).
 
 **JCB-native boundary:** new builds begin with JCB records, not externally hand-coded components or scaffolds later fed to Extrusion. Reserve Extrusion for genuinely pre-existing migration inputs. Keep implementation in JCB's authoring and compilation architecture. Independently maintained application code, plugins, modules or override packages that bypass it require explicit user authorization. Prefer the native path for reproducible builds and reusable source; [the boundary and its benefits](standards/authored-code.md#keep-implementation-inside-jcb) cover Powers, JCB-authored plugins/modules and supported assets.
 
@@ -43,7 +45,7 @@ Let JCB do the routine generation. Start from complete reusable features in the 
 | Design and wire a reusable service in JCB | [Native service example](super-powers/workflows/design-a-service.md): Power editor scaffold, Joomla DI provider and Factory, Dynamic Get and Template |
 | Reference Joomla classes through JPK mappings | [Joomla Powers skill](joomla-powers/SKILL.md) |
 | Connect to a cloud browser, client browser or JoomEngine Desktop | [Playground MCP connections](testing/playground/agent-connections.md) |
-| Use an existing Joomla/JCB MCP connection | [MCP setup and execution](workflows/mcp.md) |
+| Choose a workspace, install JCB or connect an existing Joomla site | [MCP setup and execution](workflows/mcp.md) |
 | Ship initial/reference data in a component installer | [Native Table/Dump initial data](packages/workflows/initial-data.md) |
 | Deliver installable ZIPs, blueprint source or a portable site | [Delivery](workflows/delivery.md) |
 | Follow a complete application example and its acceptance cases | [Worked scenarios](examples/README.md), [independent-agent acceptance](testing/scenarios/README.md) |
