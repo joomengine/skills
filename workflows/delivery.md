@@ -1,6 +1,6 @@
-# Deliver and recover a JCB project
+# Deliver a JCB project and restore a Complete site ZIP
 
-Choose the deliverable from the user's goal. A compiled extension, its editable blueprint, separately maintained Powers/Field Types and a full development-site archive preserve different things. Complete the requested build and checks before asking for an optional backup destination.
+Follow the user's requested result. For a new or resumed Playground build with no specified output, deliver the **Complete site** ZIP with instructions to reopen it. Keep the original input untouched and give the updated archive a distinct filename. A repository operation or a question alone needs no export. Complete the requested build and checks before asking for an optional backup destination.
 
 ## Delivery choices
 
@@ -16,7 +16,7 @@ A blueprint alone does not preserve Table-mode seed data: the inspected Packages
 
 Include only deliverables actually generated. A working source repository is not an installation ZIP; a compiled component does not preserve editable JCB records; a Share link does not back up a completed site.
 
-For a Playground-built application requested for client review and continued editing, deliver the compiled runtime extension ZIPs **and** the complete-site ZIP. Include the editable project source when requested or already authorised. This lets the client install the extension on Joomla or use Playground **Upload** to inspect and continue the same JCB project. A text-only source checkpoint can preserve selected definitions and evidence, but is not automatically a complete authoring graph or independently reproducible build.
+If the client wants both an installation on Joomla and a workspace for continued editing, deliver the compiled runtime extension ZIPs **and** the complete-site ZIP. Include other editable source when requested or already authorised. Only claim a portable Playground handoff after a real Playground export. For Docker or a separate Joomla server, report the native artifacts and verification achieved there.
 
 ## Compile and retain installable packages
 
@@ -50,13 +50,17 @@ Deliver the root GUID/key, repositories, branches, exact tested commits, depende
 Use the [canonical Playground guide](../testing/playground/README.md) with the current installation. The [source ledger](../testing/playground/sources.md) records the inspected export, archive and Upload implementations; its dated revisions are supporting evidence, not required runtime versions.
 
 1. Save intended editor buffers and submit intended JCB/database changes. Keep the owner tab open until export completes. Do not require a successful Playground persistence operation before download: post-PR #24 live persistence is automatic and **Save** saves the deployment recipe. If persistence has failed, preserve the running site and follow [storage recovery](../testing/playground/storage-recovery.md); attempt the complete live download before reset, Stop, reload or cleanup.
-2. Download **Complete site** using the [capture, trigger and retain sequence](../testing/playground/README.md#download-and-retain-an-artifact). It includes `site/`, `database.sql`, `database.ndjson` and `export.json`, together with deployment material. The current importer requires those root-level files and installed Joomla files; preserve the generated layout. Verify the archive exists and retain its checksum. Files-only and SQL-only downloads are partial alternatives, not this portable site.
-3. Inspect the archive's intended sharing scope. Complete exports preserve Joomla account data and known sandbox administrator details; JCB repository tokens and other application secrets can also be present in database records. Remove temporary write tokens from the saved site before producing a distributable export and use test data. A complete archive is not automatically safe for a public repository.
+2. Choose **Download → Complete site → Download** using the [capture, trigger and retain sequence](../testing/playground/README.md#download-and-retain-an-artifact). The portable ZIP includes `site/`, `database.sql`, `database.ndjson` and `export.json`, together with deployment material. Preserve the generated layout. Verify the archive exists and retain its checksum.
+3. Keep the full archive private to its intended recipient. It can contain account data, administrator details, JCB repository tokens and other secrets. Preserve the owner's configuration in a private return. For public distribution, prepare a separate authorised copy with test data and no credentials. Never send an archive to the public MCP guide.
 4. Use Playground **Upload** with the exact complete-site ZIP. It restores the full archive without replaying the original installer commands. Upload prepares and saves the incoming runtime before adopting it; preserve any destination work first. If that first save fails, the incoming runtime is not adopted and is cleaned up, so a ready message alone is not a successful restore. Identify the remaining active site using the [restore failure distinction](../testing/playground/storage-recovery.md#distinguish-active-persistence-from-an-incoming-restore). Use a clean browser profile/context for an independent restoration test, not merely another tab sharing the same origin storage. The current importer verifies the payload hash when available; older complete exports without it are accepted with a notice.
 5. Verify the restored Joomla/JCB versions, [administrator login](../testing/playground/administrator-recovery.md), project root, representative Fields/views/relationships, custom Power code, database contents, files and initial route. Check application GUIDs and parent-child links against the exported state, independently of local numeric IDs. Reopen an editor, save a controlled change, and reload it. Compile and test a representative consumer from the restored source, including required compiler prerequisites. Check that unwanted credentials have not reappeared.
 6. Retain the original and restored evidence. If Upload fails, preserve the error/archive, inspect whether it is the expected complete export and keep the original site; do not reset the only copy.
 
-For conventional hosting, use the archive's `DEPLOYMENT.md`: provision compatible PHP/MariaDB, upload files, import SQL, configure destination database/paths and verify the installation. A successful Playground restoration is not a native-host compatibility test.
+For the [local Playground MCP](https://github.com/joomengine/mcp/blob/6c290b82c03eaf1bcea2b4a1e8408544ddc2a16d/docs/artifacts.md), configure an existing private `JOOMENGINE_ARTIFACT_DIR`. Use `site_export` with `{"format":"bundle"}`, then `artifact_save` with its `id`. In the receiving workspace use `artifact_load` with the saved filename and `kind` set to `site`, then `site_restore` with the new `id`. Respect the owner's replacement confirmation. Check the restored project as above.
+
+Include the actual filename, checksum and project-specific starting screen in the handoff. Tell the user to open [Playground](https://playground.joomengine.org/?start=0) in a clean profile, expand the header, choose **Upload**, select the unopened ZIP once and wait for Joomla. Identify what to open under **Site** or **Admin** and where to find the editable records in **Component Builder**.
+
+For conventional hosting, use the archive's `DEPLOYMENT.md`. Provision compatible PHP/MariaDB, upload files, import SQL, configure destination database/paths and verify the installation. A successful Playground restoration is not a native-host compatibility test.
 
 ## Store the complete archive in Git when requested
 
@@ -66,7 +70,7 @@ Do not promise that a forge's **Download ZIP** of an arbitrary expanded Joomla c
 
 ## Completion contract
 
-Deliver a complete, stable, runnable Joomla extension ready for deployment on the agreed target. Finish the requested behavior and its real integrations, keep the authoritative JCB graph and Power source consistent, and supply the final compiler-produced installers with their required runtime dependencies. Verify installation and the application's agreed acceptance cases. For a requested Playground handoff, supply the Complete site archive and verify that it opens independently with the project and its data intact.
+Deliver a complete, stable, runnable Joomla extension ready for deployment on the agreed target. Finish the requested behavior and its real integrations, keep the authoritative JCB graph and Power source consistent, and retain the compiler-produced installers with their required runtime dependencies. Verify installation and the application's agreed acceptance cases. Follow the [delivery choices](#delivery-choices) above and verify that any Complete site archive opens independently with the project and its data intact.
 
 Before packaging authored behavior, complete the [maintained-source and generated-output review](../standards/authored-code.md#review-the-maintained-source-and-its-result). For components, [verify the ownership and GUID rules](../packages/workflows/component-architecture.md#demonstrate-compliance). Follow each custom action through any Power to its stored changes. Check actual keys and exercise the native editor. A working install does not replace these checks.
 

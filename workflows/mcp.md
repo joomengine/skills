@@ -1,12 +1,14 @@
-# Develop through an existing JoomEngine MCP connection
+# Choose a workspace and connect MCP to an existing Joomla site, Docker or Desktop
 
-Use this route when the user provides a Joomla/JCB installation with a reachable, authorised MCP connection. Keep the same blueprint, identity, reuse, PHP-class and validation rules used by the [Playground route](../testing/playground/README.md). MCP changes the operation interface; JCB remains the authoring and compilation system.
+Start with the user's project. Use [Playground](../testing/playground/README.md) by default for new work. Keep the same JCB authoring, identity, reuse and validation rules in every environment.
 
 ## Contents
 
 - [Choose the current implementation](#choose-the-current-implementation)
+- [Run locally with Docker or Desktop](#run-locally-with-docker-or-desktop)
 - [Set up the Joomla side](#set-up-the-joomla-side)
 - [Connect and discover actual capabilities](#connect-and-discover-actual-capabilities)
+- [Add JCB to an existing Joomla site](#add-jcb-to-an-existing-joomla-site)
 - [Author, acquire and compile](#author-acquire-and-compile)
 - [Use MCP with Playground](#use-mcp-with-playground)
 - [Failure recovery and acceptance](#failure-recovery-and-acceptance)
@@ -14,37 +16,64 @@ Use this route when the user provides a Joomla/JCB installation with a reachable
 
 ## Choose the current implementation
 
-For a Playground or Desktop workspace, start with the [Playground MCP agent connection](../testing/playground/agent-connections.md). The independently maintained TypeScript [Joomla MCP](https://github.com/joomengine/joomla-mcp) exposes Joomla Web Services on a configured site. Use its discovered JCB actions where supported by the installed release. For a Joomla-native installation, follow the [MCP package setup](https://github.com/joomengine/mcp_component/blob/main/docs/GETTING-STARTED.md). It bundles `mcp_component`, `mcp_webservices` and `mcp_plugin`. Install JCB and its required API/console plugins separately. The PHP [mcp_client](https://github.com/joomengine/mcp_client) is a separate workstation/client bridge.
+The [public guide](https://mcp.joomengine.org/mcp) provides read-only Streamable HTTP tools. Call `playground_guide` to choose a workspace, `deployment_catalog` and `deployment_schema` for public setup data, and `skills_search` with public keywords. Use `skills_read` with a returned URI and follow `nextOffset` until complete. Start with `joomengine://skills/SKILL.md`. Keep site addresses, private requirements, files and credentials out of these calls. Only a browser or a separately connected client can operate the site.
 
-At the inspected native baseline, Joomla 6.1–6.x and PHP 8.3+ are documented. Confirm the installed release's requirements and discovered capabilities before assuming another target works. A selected Playground recipe, a PHP client installation, and a remotely reachable MCP endpoint are three different prerequisites.
+| User input | First action |
+| --- | --- |
+| Brief, documentation or new project | Open [JCB + MCP](https://playground.joomengine.org/?deploy=jcb-mcp&start=0) in an isolated browser and click **Launch**. With the local `@joomengine/mcp` client, `workspace_open` with `{"deployId":"jcb-mcp"}` starts the same recipe. Use one owner. |
+| Complete site ZIP from a previous build | Keep the original file. Open a clean [Playground](https://playground.joomengine.org/?start=0), expand the header and **Upload** that ZIP once. Wait for restoration. Verify the project, existing records and latest edits before extending them. |
+| Deployment JSON | In **Deployment → Advanced configuration → Import configuration**, select the supplied file and choose **Use this deployment**. This recreates the recipe. If previous edits are needed, use the Complete site export or original owner. |
+| Running Playground or Desktop | Resume the owner window or [attach to it](../testing/playground/agent-connections.md). Preserve its profile, data and pending work. |
+| Existing Joomla website | Where the guide advertises it, select `{"environment":"joomla"}`. Use the site's authorised connection or [configure a compatible client](#set-up-the-joomla-side). Check site identity and actual permissions before changing anything. |
+
+In Playground, wait for Joomla and open **Admin**. [Work in the selected project](request-to-extension.md). Run [Init, Pull, Reset or Push](../standards/repository-operations.md) only as requested, preserving configured branches. For Playground builds, [return the updated Complete site ZIP and reopening instructions](delivery.md#preserve-and-restore-a-complete-playground-site) unless a different result was requested.
+
+## Run locally with Docker or Desktop
+
+If a fresh build has no usable browser, try Docker on an authorised host. For a supplied project, retain the original workspace or restore it in another compatible Playground, including Desktop. A fresh container cannot recover prior edits. When the agent cannot reach the machine, give the operator the relevant setup steps and say which capability is missing.
+
+- **Docker.** For a fresh local JCB site, request `{"browserAvailable":false}` from `playground_guide` or the local `workspace_guide`. Follow the returned Bash setup for [Docker Compose](https://github.com/joomengine/docker/blob/master/docker/docker-compose.yml) with `JOOMENGINE_IMAGE=octoleo/joomengine:latest-mcp`. It replaces sample passwords, binds port 8080 to loopback and starts an isolated project. Keep its directory and private `.env`. Existing volumes retain their original installation. Once Joomla is ready, in the printed directory run `docker compose exec -T --user www-data joomla php cli/joomla.php joomla:mcp:jcb-sync`, then the same command ending in `joomla:mcp:self-test`. For stdio, have a trusted local client run `docker compose exec -T --user www-data joomla php cli/joomla.php joomla:mcp:serve` there. Discover and test a read before writing.
+- **Desktop.** On the agent's or user's authorised computer, choose a [release](https://github.com/joomengine/joomengine/releases/latest) for Windows, macOS or Linux and verify its checksum. For Arch, Fedora RPM and Debian packages, check [VDM availability](https://get.vastdevelopmentmethod.com/joomengine/-/packages) and [verify the feed signing key](https://github.com/joomengine/joomengine/blob/main/docs/install-vdm.md). Desktop loads the hosted Playground. Open the intended site with internet access. To attach an agent, wait for **Saved locally**, quit, and [relaunch the same profile with loopback debugging](https://github.com/joomengine/mcp/blob/main/docs/attach.md#joomengine-desktop). Set `JOOMENGINE_BROWSER_ENDPOINT=http://127.0.0.1:9222` for the local `@joomengine/mcp` process. Call `workspace_list`, `workspace_attach` with the chosen `tabId`, then `workspace_info`. Detach with `workspace_close` and restart Desktop normally to close the listener.
+
+<!-- joomengine:joomla-start -->
 
 ## Set up the Joomla side
 
-When an operational connection already exists, inspect it and continue; do not reinstall it or ask for credentials again. Otherwise carry out the authorised installation using the current upstream guide:
+Use the existing site only for the requested work. General Joomla tasks can use the site's available features without JCB. Reuse the working connection and its stored credentials. For a new connection, choose the native server for direct HTTP or its Composer bridge. The independent [Node server](https://www.npmjs.com/package/@joomengine/joomla-mcp) uses Joomla Web Services directly. For Node, configure Joomla's token plugins, API access and resource permissions below, skipping native MCP installation and native-only settings.
 
-1. Install a stable tagged `mcp_package` ZIP through Joomla's extension installer. Install compatible JCB, its native command plugin, and the JCB webservices distribution when entity API access is needed.
+1. For the [native package](https://github.com/joomengine/mcp_package), check the [current requirements](https://github.com/joomengine/mcp_component/blob/main/docs/GETTING-STARTED.md). The inspected version supports Joomla 6.1–6.x with PHP 8.3+ and curl, fileinfo, json, mbstring and sodium. Select the latest compatible stable ZIP from the [MCP update feed](https://raw.githubusercontent.com/joomengine/mcp_package/main/.github/joomengine_mcp_update_server.xml), verify its SHA-512 and install via **System → Install → Extensions → Upload Package File**. Open **Components → JoomEngine MCP**.
 2. Check **Web Services - JoomEngine MCP**, **Console - JoomEngine MCP**, **API Authentication - Web Services Joomla Token**, and **User - Joomla API Token**. Updates can preserve a previously disabled state. Enable the native resource plugins the application needs.
 3. In **JoomEngine MCP → Options**, set **Canonical Joomla API URL** to this installation's trusted HTTPS URL ending in `/api/index.php`, including any installation subdirectory. Record the **Site alias**. The client and Joomla's own API forwarding must reach this host.
 4. Use a dedicated authorised API identity. Check `core.login.api`, `mcp.access`, `mcp.execute`, viewing access levels, provider/definition publication and the target component's ACL. Writes additionally require the relevant `mcp.write`, resource and approval permissions. A server grant never expands Joomla ACL.
-5. Configure the identity's active Joomla API token through the supported private credential flow. A Joomla user can view its own token; an administrator cannot obtain another user's token merely by editing that profile. Never put the token in a blueprint, Git URL, deployment link or receipt.
-6. Refresh installed JCB definitions through **Operations → Refresh JCB definitions**, or run `php cli/joomla.php joomla:mcp:jcb-sync` from the actual Joomla root when server-console access is available. Repeat after changing JCB or its registration plugins. Refresh discovers installed contracts; it cannot create absent API routes.
-
-For background JCB jobs, verify a compatible PHP CLI, process launch permissions, `proc_open`, `pcntl_fork`, `posix_setsid` and private writable artifact storage. The native component's API-only operation and background-job support are separate capabilities. A browser WASM instance does not supply these host processes.
+5. Include the account's group in **User - Joomla API Token → Allowed User Groups**. Have the user sign in to their own profile, enable **Joomla API Token → Active**, save, and enter the token directly into the client's secure credential field or host secret store. If no secure input exists, have the operator configure the client locally. Keep tokens out of chat, command arguments, URLs, project files and receipts.
 
 ## Connect and discover actual capabilities
 
-Use the [upstream connection guide](https://github.com/joomengine/mcp_component/blob/main/docs/CLIENT-CONNECTIONS.md) for executable client installation and launcher configuration. Select the transport supported by the actual agent host:
+Select a transport supported by the [agent host](https://github.com/joomengine/mcp_component/blob/main/docs/CLIENT-CONNECTIONS.md).
+
+If the local Playground MCP has `JOOMENGINE_COMPOSER_SITE` and `JOOMENGINE_MCP_COMPOSER_BIN` set for a [configured Composer alias](https://github.com/joomengine/mcp/blob/6c290b82c03eaf1bcea2b4a1e8408544ddc2a16d/docs/joomla.md#reach-a-separate-native-joomla-site-over-composer-stdio), verify `provider_info({"provider":"composer"})` and use `composer_tools` and `composer_call` for that site. Its `native_tools` and `joomla_tools` operate on the selected browser site. Keep the two targets distinct.
 
 | Connection | Address/configuration | Boundary |
 | --- | --- | --- |
-| Local stdio bridge | PHP `mcp_client`; configured site base URL and private token; launch `joomengine-mcp serve` for its saved alias | Requires an agent application that can start local processes. |
-| Direct Streamable HTTP | Installation base URL plus `/api/index.php/v1/joomengine-mcp`; supported Joomla token header | Host must support that authentication and reach the endpoint. A session ID is not authentication. |
-| Remote-only host needing OAuth | Separately hosted compatible adapter with supported authentication and the Joomla token upstream | The native PHP client does not itself ship an HTTP listener or OAuth adapter. Do not invent one or claim that a local stdio command connects a cloud host. |
-| Trusted local server console | Native console/stdio command from the Joomla root | Uses local server authority; do not confuse it with a remote API user's permissions. |
+| [Composer bridge](https://packagist.org/packages/joomengine/mcp-client) | On the workstation run `composer require 'joomengine/mcp-client:^1.0'` and `composer check-platform-reqs`. Launch `./vendor/bin/joomengine-mcp connect` over stdio with `JOOMENGINE_MCP_URL` set to the HTTPS Joomla base including any subdirectory, and `JOOMENGINE_MCP_TOKEN` from the secret store. | Requires the native server and a client able to start local processes. The bridge appends the endpoint path. |
+| Direct Streamable HTTP | Installation base URL plus `/api/index.php/v1/joomengine-mcp`. Configure the client's secure `X-Joomla-Token` or Bearer authentication. | Requires the native server and support for its authentication. A session ID is not authentication. |
+| [Node stdio](https://github.com/joomengine/joomla-mcp#connect-your-first-joomla-site) | On Node 22.12+ run `npm install --prefix . @joomengine/joomla-mcp` in a private project. Copy `node_modules/@joomengine/joomla-mcp/config/sites.single-site-readonly.example.json` to `sites.json`. Set `sites.company.api.baseUrl` to the HTTPS Joomla base and keep `tokenEnv` as `JOOMLA_COMPANY_TOKEN`. | Launch `node_modules/.bin/joomla-mcp` with `JOOMLA_MCP_CONFIG` set to the absolute configuration path and `JOOMLA_COMPANY_TOKEN` injected privately. Restrict `sites.company.toolsets` to discovery and the required reads, including `extensions.read` for inventory. |
+| Remote-only host needing OAuth | Use a separately hosted compatible adapter with the Joomla token upstream. | The PHP client supplies neither a hosted listener nor an OAuth adapter. |
+| Trusted local server console | Run `php cli/joomla.php joomla:mcp:self-test` and launch `php cli/joomla.php joomla:mcp:serve` from the Joomla root. | Uses the native console plugin and local server authority. |
 
 After connecting, complete MCP initialisation through the client and paginate `tools/list` using `nextCursor`. Inspect the returned schemas instead of constructing tool names from database tables. With the seeded catalogue, the useful starting reads are `joomla_sites_list` and `joomla_capabilities` with `{}`, followed by `joomla_actions_search` and `joomla_action_describe` for the intended task. Use the server's discovered site alias, not a different local client nickname.
 
-Record which operations are actually available: entity list/read/create/update, package acquisition, compiler jobs and artifact access. Confirm JCB is installed and its definitions refreshed if expected actions are missing. A discoverable tool can still have runtime prerequisites; distinguish discovery, permission and execution evidence.
+Execute a small authorised read and verify the target. Check entity reads and writes, acquisition, compiler jobs and artifact access separately. Search with `includeWrites: true` where supported when looking for authorised writes.
+
+## Add JCB to an existing Joomla site
+
+1. When JCB work is requested, check installed extensions with `joomla_extensions_list` where available or in Joomla Administrator. Reuse a compatible installation. Before an authorised install, check the target version and confirm there is a recovery path. Select the latest compatible stable `pkg_component_builder` from the [JCB update feed](https://raw.githubusercontent.com/joomengine/Joomla-Component-Builder/refs/heads/6.x/componentbuilder_update_server.xml) for Joomla 6. Use that entry's `downloadurl` for the [tagged ZIP](https://github.com/joomengine/pkg-component-builder/tags) and verify `sha512`. Respect the [version policy](../standards/version-policy.md) for other targets.
+2. Describe and use a genuine authorised installer if the connected site offers one. The inspected native and Node catalogues gate `extension:install`. A CLI inventory entry, an enable/disable tool or Playground's `extension_install` gives no installation authority on another site. Use **System → Install → Extensions → Upload Package File** in the target administrator, or, with authorised server shell access, set `verifiedZip` to the verified archive's absolute path and run `php cli/joomla.php extension:install --path="$verifiedZip"` from that Joomla root. If no authorised installer is available, give the administrator the verified package and these steps.
+3. Verify the installed `com_componentbuilder` version and enable **ComponentBuilderApiRoutes** (webservices) and **ComponentBuilderCommands** (console) for the requested capabilities. On the native server choose **JoomEngine MCP → Operations → Refresh JCB definitions** or run `php cli/joomla.php joomla:mcp:jcb-sync` from the Joomla root. Native background jobs also need compatible PHP CLI, process launch permissions, `proc_open`, `pcntl_fork`, `posix_setsid` and writable private artifact storage.
+4. For [Node JCB operations](https://github.com/joomengine/joomla-mcp/blob/main/docs/JCB.md), use `discovery` and `jcb.read` for API reads. Add `jcb.write` for authorised mutations or `jcb.execute` for compiler/package jobs. Both need a private approval secret configured by `approval.secretEnv`. Jobs require the matching PHP companion, a local Joomla root, an authorised actor and a private job directory on the Joomla host.
+5. Rediscover actions and confirm a small JCB read. If the required schema, grant or job support is missing, use the same site's supported JCB administrator workflow where authorised. Report exactly which step remains unavailable.
+
+<!-- joomengine:joomla-end -->
 
 ## Author, acquire and compile
 
@@ -52,7 +81,7 @@ Record which operations are actually available: entity list/read/create/update, 
 2. Describe each selected action. Use its exact input schema, filters, nested form/subform representation and identity aliases. Inspect whether code fields are decoded text or require a documented transform. Never guess a generic CRUD endpoint or insert straight into JCB tables to bypass a missing model operation.
 3. For writes, follow the server's returned grant/plan/apply protocol. At this baseline: inspect `joomla_permissions_list`; request a missing scope with `joomla_permission_request`; have the operator supply the exact required acknowledgement before `joomla_permission_approve`; prepare the write with `joomla_action_write_plan`; inspect effects and apply its valid `confirmationToken` with `joomla_write_apply` after the required confirmation. An AI host's approval dialog does not replace a server challenge. Reuse valid task-authorised grants; do not introduce additional blanket approval pauses.
 4. A `dryRun: true` plan is a non-mutating preview and supplies no apply token. Keep the same operation's UUID idempotency key and execution evidence. After a lost response, inspect the operation before retrying; a newly invented key can duplicate an already-completed write.
-5. Save/read back the fields, views, linking records and custom code. Package `get`, Init, Pull, Reset and Push can change state; select them from their actual discovered contracts and the [package operation scope](../packages/workflows/README.md#operation-scopes-that-govern-these-workflows), not their names alone. Acquire the smallest useful root and inspect its dependencies.
+5. Save/read back the fields, views, linking records and custom code. Package `get`, Init, Pull, Reset and Push can change state; select them from their actual discovered contracts and the [package operation scope](../packages/workflows/README.md#operation-scopes-that-govern-these-workflows), not their names alone. Run the requested operations in the named areas and order, preserving identities and configured write branches. Otherwise continue with the existing records.
 6. Request the supported compiler operation for the actual component and target. A returned job is an acceptance receipt, not completion. Poll `joomla_job_status` for that `jobId`; inspect errors and terminal state. Use `joomla_job_artifacts` and bounded `joomla_job_artifact_read` chunks where available; verify assembled size and SHA-256 against server metadata.
 7. Install and exercise the generated consumer using the authorised available interface. Test CRUD, relationships, custom PHP behaviour, API permissions and relevant failure cases. Carry diagnostic fixes back to JCB records or repository definitions, then compile and test again. Finish using [delivery and portability](delivery.md).
 
@@ -66,7 +95,7 @@ Choose **JCB + MCP** when the selected deployment/runtime supports it. The inspe
 
 Discover and describe the needed action, execute an authorised read first, and verify the saved state for each write. Native CLI worker jobs and stdio remain outside this browser integration. For an unavailable operation, continue through the same site's supported GUI. Do not infer full component authoring support merely from successful category listing, or reject a current action solely because the older worker implementation could not execute it.
 
-An external agent can launch an isolated browser or attach to an active client-owned browser or Desktop workspace through [the published Playground MCP](../testing/playground/agent-connections.md). The host connects to the selected owner and routes operations into that workspace. A link to the static Playground configures a new site. Use the operating workspace’s registered tools or [JCB administrator interface](../testing/playground/README.md) for native source authoring, compilation and testing.
+Use the [local Playground MCP](../testing/playground/agent-connections.md) or [JCB administrator](../testing/playground/README.md) in the selected workspace to author, compile and test.
 
 ## Failure recovery and acceptance
 
@@ -79,7 +108,18 @@ Retain a sanitised receipt: site identity, installed Joomla/JCB/MCP versions, di
 
 ## Source evidence
 
-Inspected 2026-11-03. These links pin the inspected implementation and upstream instructions; check the installed revision before applying version-specific claims.
+Workspace and installation sources inspected 2026-12-14. Check the installed revision and current release channel before acting.
+
+| Source | Evidence |
+| --- | --- |
+| MCP v0.2.1 [public tools](https://github.com/joomengine/mcp/blob/6c290b82c03eaf1bcea2b4a1e8408544ddc2a16d/worker/src/server.ts), [workspace choices](https://github.com/joomengine/mcp/blob/6c290b82c03eaf1bcea2b4a1e8408544ddc2a16d/src/workspace-guide.ts), [Compose master](https://github.com/joomengine/docker/blob/e430d1b97e6d433693450fbad9570984bf6fe457/docker/docker-compose.yml) | `createGuideServer` exposes public guidance. `workspaceGuide` supplies the browser steps and private Compose setup for the `joomla` service. |
+| Desktop [v0.2.1 packages](https://github.com/joomengine/joomengine/blob/64637b69c11b43201dfdf5a69adebccd6b51ce65/docs/README.md), [main feeds](https://github.com/joomengine/joomengine/blob/c7c618d41b4483cd6ff4110fde56250dc6f0e289/docs/install-vdm.md), [MCP v0.2.1 attachment](https://github.com/joomengine/mcp/blob/6c290b82c03eaf1bcea2b4a1e8408544ddc2a16d/docs/attach.md#joomengine-desktop) | Release formats, feed keys and local Qt/WebView2 listeners. |
+| Native MCP v1.0.12 [setup](https://github.com/joomengine/mcp_component/blob/9365dee04c1ee2df4efe80082b862fd2d5619eda/docs/GETTING-STARTED.md), [transports](https://github.com/joomengine/mcp_component/blob/9365dee04c1ee2df4efe80082b862fd2d5619eda/docs/CLIENT-CONNECTIONS.md), [Composer main](https://github.com/joomengine/mcp_client/blob/14aaa47ac7552abc4b0a89f4d0df8c14d29d5c15/README.md) | Joomla prerequisites, token and ACL setup, direct HTTP, `connect`, refresh and background jobs. |
+| Node main [site configuration](https://github.com/joomengine/joomla-mcp/blob/06782258687cb476d7d1f8e9449afd133d226ab3/README.md), [JCB](https://github.com/joomengine/joomla-mcp/blob/06782258687cb476d7d1f8e9449afd133d226ab3/docs/JCB.md) | API toolsets, approval secret, on-host companion and compiler requirements. |
+| [MCP main feed](https://github.com/joomengine/mcp_package/blob/bfeddc02fef40d91a7ccba9801a2ee7e1256b23b/.github/joomengine_mcp_update_server.xml), [JCB 6.x feed](https://github.com/joomengine/Joomla-Component-Builder/blob/bda95f45b2d07d75c33da7f15b25c9ccf86af38d/componentbuilder_update_server.xml), [JCB v6.2.1 package](https://github.com/joomengine/pkg-component-builder/blob/1aa00148cf4726a6eb0754d56250ea2411bc9951/pkg_component_builder.xml) | Stable package selection, ZIP URLs, SHA-512 checksums and bundled JCB plugins. |
+| [Native v1.0.12](https://github.com/joomengine/mcp_component/blob/9365dee04c1ee2df4efe80082b862fd2d5619eda/admin/data/catalogue-seed.json#L32236-L32242), [Node main](https://github.com/joomengine/joomla-mcp/blob/06782258687cb476d7d1f8e9449afd133d226ab3/src/catalog/cli-command-targets.ts#L53), [Joomla 6.2.2](https://github.com/joomla/joomla-cms/blob/c4e28fad1c78313343759b8af2d656706f8ed026/libraries/src/Console/ExtensionInstallCommand.php) | Both MCP catalogues gate `extension:install`. Joomla's `ExtensionInstallCommand` accepts a local path through its own CLI. |
+
+Earlier evidence from 2026-11-03 and the subsequent Playground update follows.
 
 | Source | Evidence |
 | --- | --- |
