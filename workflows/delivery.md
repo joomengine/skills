@@ -1,4 +1,4 @@
-# Deliver and recover a JCB project
+# Deliver a JCB project and restore a Complete site ZIP
 
 Follow the user's requested result. For a new or resumed Playground build with no specified output, deliver the **Complete site** ZIP with instructions to reopen it. Keep the original input untouched and give the updated archive a distinct filename. A repository operation or a question alone needs no export. Complete the requested build and checks before asking for an optional backup destination.
 

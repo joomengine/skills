@@ -1,4 +1,4 @@
-# Choose a JoomEngine workspace and connect MCP
+# Choose a workspace and connect MCP to an existing Joomla site, Docker or Desktop
 
 Start with the user's project. Use [Playground](../testing/playground/README.md) by default for new work. Keep the same JCB authoring, identity, reuse and validation rules in every environment.
 
