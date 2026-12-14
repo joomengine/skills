@@ -1,6 +1,6 @@
 # Choose Init, Pull, Reset or Push
 
-Use this overview before acquiring or publishing JCB definitions. **Source baseline:** JCB `6.x@037752c7e6599aa4cec900138dfb61af7ee4ba8f`, inspected 9 November 2026. These are definition-repository operations, not application-data imports, Git merges, compiler runs or Joomla installation. Follow the selected module's acceptance procedure after the operation.
+Use this overview before acquiring or publishing JCB definitions. **Source baseline:** JCB `6.x@037752c7e6599aa4cec900138dfb61af7ee4ba8f`, inspected 9 November 2026. These are definition-repository operations, not application-data imports, Git merges, compiler runs or Joomla installation. For a supplied project, use the configured connections as given and run only the requested actions. If the request is limited to a JCB action, report its result. For a build, follow the selected module’s acceptance procedure.
 
 ## Choose the content category first
 
@@ -45,18 +45,18 @@ Only fetched payloads expose their remote dependency descriptors. An Init that k
 
 1. **Definition precedence:** Reset looks through the effective configured repository order for the same indexed identity. “Closest” means that resolution order, not geographic distance, newest content or a search of all branches.
 2. **Read transport:** the [network procedure](repository-network.md) selects a suitable advertised mirror while preserving logical source identity, branch and precedence. The agent's Codefloe preference is maintainer policy; the inspected runtime's health resolver randomly selects an eligible active alternative and does not implement a deterministic Codefloe-first retry chain.
-3. **Write eligibility:** a prior Init/Pull selection does not constrain Push. A usable write branch makes a configured target eligible; Super Powers additionally require approval and matching approved paths. Inspect [publication preflight](../packages/workflows/publication-preflight.md).
+3. **Write eligibility:** a prior Init/Pull selection does not constrain Push. A usable write branch makes a configured target eligible; Super Powers additionally require approval and matching approved paths. For new connection setup or diagnosis see [publication preflight](../packages/workflows/publication-preflight.md).
 
 The global reader selects the first matching indexed identity. Failure to fetch that selected payload does not guarantee retry against every later duplicate. Inspect the selected index, payload path, read branch and messages. Repair the intended source or deliberately change resolution; do not silently switch to a different definition and call it equivalent.
 
 ## Execute and verify
 
 1. Record the content category, selected identities, intended operation, actual JCB version and candidate repository/ref. Preserve local differences before Pull/Reset.
-2. Inspect effective enabled connections and read branches. For Push, inspect all write destinations first. Reuse authorization already provided by the task.
+2. Use the named read source for Init or Pull. On a requested Push, let JCB use the configured write branches, including multiple destinations. Inspect connection settings only when configuring or diagnosing them.
 3. Run the supported GUI/MCP/CLI action. Start a fresh request after configuration changes to avoid interpreting request-local cached indexes as a new lookup.
 4. Reopen the definitions and compare a distinctive expected value, stable identity and relationships. Inspect dependency and asset outcomes separately. An “added” count is not a byte comparison or a complete build.
-5. For publication, read back each intended branch, index and authoritative payload. Report per-destination results; the writer's at-least-one-success return can coexist with another destination's error.
-6. Compile and exercise the real consumer under the selected module's workflow. If partial writes or missing dependencies occur, preserve the observed state, resolve the exact cause and retry the remaining coherent operation; do not repeatedly overwrite unrelated local work.
+5. When publication verification is requested, read back the intended branches, indexes and payloads. Report per-destination results; the writer's at-least-one-success return can coexist with another destination's error.
+6. For a build, compile and exercise the real consumer under the selected module's workflow. If partial writes or missing dependencies occur, preserve the observed state, resolve the exact cause and retry the remaining coherent operation; do not repeatedly overwrite unrelated local work.
 
 ## Source map
 
