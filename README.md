@@ -27,6 +27,7 @@ A starting prompt can be as simple as: “Use https://github.com/joomengine/skil
 | Set up conditional fields, menu overrides or native admin actions | [Everyday authoring](packages/workflows/admin-authoring-patterns.md) |
 | Configure Dash & Install, MySQL, Component Updates and the update server | [First build and upgrades](packages/workflows/extension-upgrade.md) |
 | Maintain modules, plugins, routing and CLI | [Extension toolchain](packages/workflows/extension-toolchain.md) |
+| Create and link Joomla accounts with group assignment | [Native user-creation subform](packages/workflows/user-creation-subform.md) |
 | Store subform children in their own tables and Admin Views | [Normalized subforms](packages/workflows/normalized-subforms.md) |
 | Load page data and related collections through JCB | [Dynamic Get recipe](packages/workflows/dynamic-get.md) |
 | Reuse a complete file uploader, image cropping and display feature | [Files and images](packages/workflows/media-files.md) |
