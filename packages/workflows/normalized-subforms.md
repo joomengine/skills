@@ -8,6 +8,8 @@ Use a JSON subform only for values belonging to a single parent record. Independ
 
 For the PHP class design behind this workflow, see [how JCB separates collection reconciliation from nested orchestration](../../super-powers/workflows/read-jcb-data.md#read-what-the-write-and-collection-functions-actually-promise).
 
+If rows should create and link Joomla accounts, use the [Demo Users subform workflow](user-creation-subform.md) for account persistence, group configuration and Joomla ACL.
+
 ## Contents
 
 - [Build the authoring graph](#build-the-authoring-graph)

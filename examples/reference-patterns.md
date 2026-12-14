@@ -59,6 +59,8 @@ Use the [normalized subform recipe](../packages/workflows/normalized-subforms.md
 
 The Demo Field calls Data Factory `9d76b8dc-3883-4755-b11c-131d19ca8a53` through its SPK and resolves `Data.Subform`; its get call selects explicit columns and its set call links child `guid` values to the parent's `guid`. Begin with that implementation. Add custom orchestration only for a concrete requirement that the shared service does not meet, following the recipe's omission, replacement, ownership and failure semantics.
 
+For actual Joomla accounts, use the [Demo Users subform recipe](../packages/workflows/user-creation-subform.md). It uses `Data.UsersSubform` and Component Options for default groups, not the address persistence pattern.
+
 ## Managed relationships
 
 Use [GUID relationships](../packages/workflows/application-identities.md) and the [modal relationship recipe](../packages/workflows/modal-relationships.md). A managed category or other reusable lookup is an entity with an Admin View, a selection Field and a working create/edit path.
