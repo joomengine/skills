@@ -4,6 +4,8 @@
 
 **Source baseline:** inspected 2026-11-28, JCB [6.x at bda95f4](https://github.com/joomengine/Joomla-Component-Builder/tree/bda95f45b2d07d75c33da7f15b25c9ccf86af38d) and [v6.2.0 at bb9b155](https://github.com/joomengine/Joomla-Component-Builder/tree/bb9b155f00c4ffd6de285de6fab9db4fec538ee8). The Data family, its core providers, and the Model and Database implementations discussed here were unchanged between those revisions. These are source-backed examples, not a claim that a new component has been installed or exercised. Use the [current target version](../../standards/version-policy.md) and inspect its actual Power definitions.
 
+For release-time ID-to-GUID transitions, use the [native installer-to-migrator wiring](../../packages/workflows/guid-migration.md#wire-the-native-guid-migrator). Reuse the conversion service with the owning component's map rather than putting migration into ordinary CRUD.
+
 ## Choose the method before choosing the class
 
 | Need | Native owner and reason |

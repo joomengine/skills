@@ -9,6 +9,21 @@
 3. Separate what people need to **see**, **decide** and **change**. For each change, name the records, permitted fields, validation, expected result and failure behaviour. A request for one screen may span several owners. One Admin View can also satisfy many requirements.
 4. [Compose the standard Admin View first](#compose-the-standard-admin-view-first). For each proposed Custom Admin View, record the remaining task and why it belongs there. Trace buttons, JavaScript, AJAX, controller/model methods and delegated Powers to the actual writes. Keep this short map with the design and update it when the implementation changes. An empty write list means read-only.
 
+## Place work at the trigger that needs it
+
+Before creating a handler, name the existing feature or public building blocks you will reuse, the single owner of the operation, the trigger and what still runs when the feature is not used. Keep this in the ordinary design notes; it is not a separate approval, workflow or artifact. If you add code, state the specific behaviour that configuration or an existing capability cannot supply. Use the smallest combination that meets the requirement.
+
+| Work | Native owner and trigger |
+| --- | --- |
+| Site-specific choices | Component Global Configuration (installed Component Options) for component defaults, or plugin options for plugin-owned settings. Read the option in the owning operation. Preserve existing choices on upgrade. |
+| Release-time setup or existing-data conversion | The appropriate [Dash & Install lifecycle](extension-upgrade.md#call-a-migration-power-from-the-installer); a short install/update call invokes a Power. An upgrade is not a frontend request, a custom migration screen or a second ordinary save path. |
+| Behaviour shared at a real Joomla event | Reuse an existing compatible plugin where available. Use a JCB plugin for new event-owned work, with the correct client, event and narrow context. Exit before costly work outside the intended context. A plugin that runs globally is not automatically cheaper than a component-local call. |
+| Content decoration or embedded output | [JCB's generated content preparation and display events](dynamic-get.md#prepare-frontend-content-with-joomla-plugins); select the field only where the prepared result is needed. |
+| Conditional lookup after an interaction | The owning view's native AJAX task delegates to its normal service, with server-side permissions and input validation. Run it for the interaction that needs it, not as a second copy of every page's data load. |
+| Component-specific reads, writes and reusable business rules | Use Dynamic Get or the owning model for data, native saves for ordinary edits, and one cohesive Power for genuinely shared behaviour. Keep presentation focused on the result. |
+
+Verify the intended invocation and an ordinary path where it must not run. For example, a detail view selects and prepares the body; the list selects only the fields it renders. Fix unnecessary selections, duplicate handlers or work in the wrong lifecycle first. Add caching, background jobs or a separate service only when the requirement actually calls for them.
+
 ## Compose the standard Admin View first
 
 **Complexity alone never justifies a Custom Admin View.** Before choosing a screen, translate the request into operations and work out how the relevant features below fit together. Search for [reusable implementations](../../standards/entity-reuse.md) and inspect their actual settings, dependencies and callers. Start from the [owning view](../models/admin-views.md), including its generated list, editor and save lifecycle.
