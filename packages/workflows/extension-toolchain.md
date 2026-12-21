@@ -12,6 +12,8 @@ Use a **module** for a positionable UI block, a **plugin** for an event that the
 
 If output is missing, check attachment and target before investigating PHP. If it is installed but inactive, check the module client, template position, access/menu assignment or plugin enabled state, event group, active application and signature. Inspect dependencies and generated files without making a lasting repair there; correct the owning JCB record, recompile and retest.
 
+If a published or project-supplied extension already owns the integration, start with [extension discovery](../../standards/entity-reuse.md#look-for-an-integration-before-looking-for-classes). For content transformed by Joomla plugins, use [native Dynamic Get content hooks](dynamic-get.md#prepare-frontend-content-with-joomla-plugins) before writing a separate dispatcher.
+
 ## Place a PHP Power inside a module or plugin
 
 Prefer the generated dispatcher/plugin entry point calling a small Power. Use the [PHP customization procedure](../../super-powers/workflows/customize-extension.md) for class body, dependencies, actual caller and compiler settings. At the inspected source baseline, the Power's namespace selects the extension build folder and its dotted final segment selects a subpath under that extension's `src/`. Use the resolved module namespace/client or plugin group/name from the actual consumer manifest/provider. Do not infer those from display names.

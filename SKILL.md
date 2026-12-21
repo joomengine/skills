@@ -22,6 +22,7 @@ Let JCB do the routine generation. Start from complete reusable features in the 
 | Task | Entry point |
 | --- | --- |
 | Turn an application request into a working extension | [Request-to-extension workflow](workflows/request-to-extension.md) |
+| Choose what to reuse and where the remaining work runs | [Runtime placement](packages/workflows/component-architecture.md#place-work-at-the-trigger-that-needs-it) |
 | Reuse or adapt existing entities and their relationships | [Entity reuse](standards/entity-reuse.md) |
 | Implement GUID application relationships, modal selectors or migrate existing IDs | [Application identities](packages/workflows/application-identities.md), [modal relationships](packages/workflows/modal-relationships.md), [GUID migration](packages/workflows/guid-migration.md) |
 | Configure dashboard shortcuts or build native frontend editing | [Dashboard and menus](packages/models/component.md#choose-dashboard-shortcuts-by-work-frequency), [frontend create/edit](packages/workflows/site-edit-view.md) |

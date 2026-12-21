@@ -8,6 +8,30 @@ Require the exact installed schema/version, entity and relationship inventory, e
 
 Keep numeric primary keys, Joomla asset/user/access identities, business values and historical snapshots. Use additive GUID columns and links first. Do not replace a live application's identity model merely because new projects recommend GUID relationships.
 
+## Wire the native GUID migrator
+
+Use this integration for a compatible ID-to-GUID transition, alongside the checks and recovery rules below. Read the compiled source as a reference, but author Fields, Powers, Custom Code and event settings in JCB. No new migration screen is needed. The [installer setup](https://github.com/joomengine/Joomla-Component-Builder/blob/dac8ea21d6969e706863026d3decd5a2746127c4/ComponentbuilderInstallerScript.php#L3286-L3291) scopes the component through the [component helper Power](https://github.com/joomengine/super-powers/blob/9cd980492bed4c8177a6e32b703641950ec93604/src/640b5352-fb09-425f-a26e-cd44eda03f15/settings.json) and calls the [migration factory Power](https://github.com/joomengine/super-powers/blob/9cd980492bed4c8177a6e32b703641950ec93604/src/f04c13b3-e24e-4cb5-b858-c4fe83c6f991/settings.json). The factory registers the [component Data provider](https://github.com/joomengine/Joomla-Component-Builder/blob/dac8ea21d6969e706863026d3decd5a2746127c4/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Service/Data.php#L30-L55), which resolves `Component.Data.Migrator.Guid` and injects the reusable `Data.Migrator.Guid`. That service does the conversion. The [component wrapper](https://github.com/joomengine/Joomla-Component-Builder/blob/dac8ea21d6969e706863026d3decd5a2746127c4/libraries/vendor_jcb/VDM.Joomla/src/Componentbuilder/Data/Migrator/Guid.php#L24-L88) owns the map. Merely changing the component option does not discover or retarget that map.
+
+**Worked authoring example: a child record's Series reference.** Assume the old `entry.series_ref` contains numeric text IDs for records in `series`, and the release makes that same column a GUID relationship. In JCB, define the target Field/storage and generated reader/writer contract so the column can hold GUIDs before the postflight call. Keep the primary IDs. Ensure each parent has a valid GUID and each existing reference resolves without ambiguity. A basic same-column mapping passed to the reusable migrator has this shape:
+
+```php
+[
+	[
+		'table' => 'entry',
+		'column' => 'series_ref',
+		'linkedTable' => 'series',
+		'linkedColumn' => 'id',
+		'array' => false,
+		'valueType' => 1,
+	],
+]
+```
+
+1. Keep that map in the component's own migration Power. Inspect the generic engine and [basic handler](https://github.com/joomengine/Joomla-Component-Builder/blob/dac8ea21d6969e706863026d3decd5a2746127c4/libraries/vendor_jcb/VDM.Joomla/src/Data/Migrator/Guid.php#L140-L233) against the compiler/runtime version you are targeting. The scalar handler reads and updates the same column. For a staged migration into a different column, keep the old link readable and implement just that deliberate copy/backfill in the component Power; do not pass a fictitious destination key to the generic mapping.
+2. Use a component-owned wrapper and provider to resolve the shared migrator and apply the map. Reuse the Factory/Provider pattern and native Power dependency selection. Check the actual compiled namespace, service key and installed/installer autoloader. The wrapper must establish that the starting state and parent records are valid before applying required changes and verify the resulting references. A class check is not a success check. Do not assume the generic engine detects orphans, verifies all writes, or supplies a transaction or journal.
+3. Use one Custom Code placeholder in **Joomla Component → Dash & Install → Add PHP in the postflight update (event) = Yes → PHP in the postflight update (event)**, after `[CUSTOMCODE=databaseSchemaCheckCall]`. The call sets component context if needed and delegates to the migration service. Use an explicit applicability check based on supported source state; a fresh install has no legacy rows. An already-current upgrade must not allocate another identity or write the same link again. Keep this source and required historical transitions available as long as their starting releases are supported.
+4. Before calling the example proven, run the [release fixture](extension-upgrade.md#prepare-a-two-version-fixture) with your data: e.g. Series ID `12` with an existing GUID, and Entry ID `34` pointing to `12`. On B, compare both primary IDs and the unchanged title/data, verify the reference equals the original Series GUID, and exercise the generated form/query against it. Repeat the update and check no identity or link changed. Separately verify clean B install and an invalid legacy reference on a disposable copy. Record whether a failure produces a visible warning/error and what data persisted. These are acceptance steps, not a claim this example was run.
+
 ## Plan the entire graph before mutation
 
 1. Stop **all** application writers: administrator forms, frontend, APIs, imports, workers, cron and webhooks. Joomla frontend offline alone does not establish this boundary. For an externally replicated database, include the actual replication/write topology in the plan.

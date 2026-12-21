@@ -75,6 +75,8 @@ Enable `addcalculation`/`php_calculation` or the matching before/after item/list
 
 Keep query configuration responsible for fetching rows. Use focused hooks or reusable Powers for application-specific preparation, such as computed display values, route preparation or integrating a service. Keep HTML composition in presentation records. Follow [authored-code standards](../../standards/authored-code.md), including readable formatting, documented methods and correct SPK/JPK references for added dependencies.
 
+For content fields selected by Dynamic Get, follow [native field preparation and display events](../workflows/dynamic-get.md#prepare-frontend-content-with-joomla-plugins) before adding custom plugin dispatch or formatting code.
+
 ## Reuse layouts and templates
 
 Layouts and templates are GUID-keyed package records with an `alias` used by code references. They hold their respective `layout`/`template` body, optional enabled `php_view`, descriptive metadata and Library selections. Choose an alias unique in the relevant lookup context and keep it stable when callers depend on it. The compiler's alias lookup tries supplied and normalized forms; two names that normalize alike can be ambiguous even when their GUIDs differ.

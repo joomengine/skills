@@ -51,6 +51,12 @@ Acquire the selected records from their real repositories using the operations b
 
 Before adding custom code, identify the unmet requirement precisely. A bespoke adapter, manual SQL query, staging layer or compiler plugin is justified by behaviour the existing mechanism cannot supply; none is a routine prerequisite for using JCB. Its intentionally open architecture supports advanced choices without forcing them onto every feature.
 
+### Look for an integration before looking for classes
+
+Check what the owner has supplied and what the target site actually provides. Then look for a maintained public extension or a connected Joomla/JCB feature that delivers the behaviour, not just a helper with a matching name. Evaluate the required version, client/event, inputs, outputs, enable/configuration steps and distribution method. A public reference is not automatically a dependency of the build. Never assume a private extension is available to another builder. If the project-specific solution is not available or a public option does not fit, compose the public building blocks that do fit and implement only the missing behaviour in JCB.
+
+For example, [GetBible's Joomla guide](https://getbible.net/project/joomla/) separates displaying a Scripture reference inside existing content (the system Loader plugin) from running a full Bible study application (the component). When the compatible Loader is a declared dependency, output its documented reference markup and use its configuration rather than implementing another parser and renderer. If supplying the Loader is outside the build's scope, do not silently package it or imply the integration is installed. The native [content field hook](../packages/workflows/dynamic-get.md#prepare-frontend-content-with-joomla-plugins) is a separate public capability and does not depend on that Loader.
+
 ## Choose unchanged reuse, adaptation or maintenance
 
 | Decision | Identity and ownership | Result |
