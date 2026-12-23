@@ -34,6 +34,7 @@ Let JCB do the routine generation. Start from complete reusable features in the 
 | Set up a component’s first build, installer checks, SQL, versions, update server and changelog | [Component release workflow](packages/workflows/extension-upgrade.md) |
 | Test an upgrade or maintain modules, plugins, routing and CLI | [Extension upgrade](packages/workflows/extension-upgrade.md), [extension toolchain](packages/workflows/extension-toolchain.md) |
 | Create Joomla users in a component form and assign groups | [Native user-creation subform](packages/workflows/user-creation-subform.md) |
+| Connect Admin Views to Joomla privacy requests, export and removal | [Native Privacy integration](packages/workflows/privacy-integration.md) |
 | Save repeated form rows to their own tables and Admin Views | [Normalized subforms](packages/workflows/normalized-subforms.md) |
 | Load structured page data and compose reusable presentation | [Dynamic Get recipe](packages/workflows/dynamic-get.md), [presentation models](packages/models/presentation-and-queries.md) |
 | Make interface strings translatable and export/import component translations | [Language strings and multilingual components](packages/workflows/language-strings.md) |
