@@ -59,6 +59,9 @@ If no extension artifact appears, inspect its component attachment and `target` 
 
 ## Compiler prerequisites and webservices plugins
 
+For component personal data, use the [native Privacy integration](../workflows/privacy-integration.md): JCB's Privacy Tabs and Privacy Compiler belong to the authoring site; the component-specific generated Privacy plugin belongs to the Joomla consumer. Configure the owning Admin Views and shared Global Privacy definition rather than authoring a second request pipeline.
+
+
 An extension-group compiler plugin belongs to the authoring build environment. Compile/export attachment does not install, enable or select it in JCB's compiler configuration. Follow [compiler plugin activation and repeatability](../workflows/compiler-plugins.md) for native subscriptions, positional reference arguments, bootstrap and the two final builds. Deliver that build prerequisite separately from ordinary runtime extensions.
 
 A webservices plugin belongs to the installed consumer when the component exposes an API. Follow [API selection](api-selection.md) for the nonsequential `add_api` enum, generated route tokens, dynamic resource exposure, alternate GUID/business-key selectors and actual HTTP authorization tests. It uses a different event contract from compiler plugins.
