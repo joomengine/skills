@@ -63,7 +63,7 @@ For actual Joomla accounts, use the [Demo Users subform recipe](../packages/work
 
 ## Joomla Privacy integration
 
-Use the [native Privacy workflow](../packages/workflows/privacy-integration.md) when a component stores personal data related to Joomla accounts. The shared [Global Privacy J6 definition](https://github.com/joomengine/packages/blob/762a64daf528a7fcea2ea4aeb9a29d02abf71ce6/src/joomla_plugin/6618d863-8751-4476-931a-5599fb9da7bb/item.json), the bundled Privacy Tabs and Privacy Compiler, and each relevant Admin View form the integration. Demo's Look, Details and User Entity Map illustrate distinct ownership choices; configure the actual data subject, permissions and removal policy for the new domain rather than copying a subject relationship blindly.
+Use the [native Privacy workflow](../packages/workflows/privacy-integration.md) when a component stores personal data related to Joomla accounts. The shared [Global Privacy J6 definition](https://github.com/joomengine/packages/blob/762a64daf528a7fcea2ea4aeb9a29d02abf71ce6/src/joomla_plugin/6618d863-8751-4476-931a-5599fb9da7bb/item.json), the bundled Privacy Tabs and Privacy Compiler, and each relevant Admin View form the integration. Demo's Look, Details and User Entity Map provide concrete Admin Views for examining these ownership choices; configure the actual data subject, permissions and removal policy for the new domain rather than copying a subject relationship blindly.
 
 ## Managed relationships
 
