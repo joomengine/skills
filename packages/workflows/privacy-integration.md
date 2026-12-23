@@ -48,7 +48,7 @@ Open **JCB → Admin Views → the owning view → Privacy**. Set **Activate = Y
 | **Other User Field** (`2`) | Select the attached Field that stores the actual Joomla user ID | An operator creates records for another user, or a mapping associates a component entity with a Joomla account. A Joomla User Field storing the numeric account ID is appropriate. |
 | **Custom** (`3`) | Supply the PHP query condition using the native `$query`, `$db` and request `$user` context | Ownership is expressed through a different relationship, including an entity GUID mapped to a Joomla account. Follow the actual schema. |
 
-For Other User Field, select the concrete JCB Field, not its Field Type. An entity GUID or link to an employee/member table is not automatically a Joomla account ID.
+For Other User Field, select the concrete JCB Field, not its Field Type. An entity GUID or link to an employee/member table is not automatically a Joomla account ID. For example, in the Demo User Entity Map, select the **User ID [User]** Field (`user_id`) when the mapped account is the subject; it is the numeric Joomla account ID, even when a staff member created the mapping.
 
 The Custom field is a query-building hook, not a new controller, and takes PHP statements without PHP opening/closing tags. For a view with a real numeric `owner_user_id` column, the condition is:
 
@@ -56,11 +56,11 @@ The Custom field is a query-building hook, not a new controller, and takes PHP s
 $query->where($db->quoteName('owner_user_id') . ' = ' . $db->quote($user->id));
 ```
 
-Prefer Other User Field for that simple direct relationship if the Field is selectable. For an indirect relation, add the narrowly scoped query conditions that resolve the subject through the persisted relationship. Use Joomla's query API, quoted identifiers and safely bound/quoted values; derive the account from the supplied request user, never the current administrator session or a submitted user ID. For every mode, the result must be the exact set of records belonging to the request subject, including no rows for an unmatched subject. Use the same ownership selection for export and removal.
+Prefer Other User Field for that simple direct relationship if the Field is selectable. For an indirect relation, add the narrowly scoped query conditions that resolve the subject through the persisted relationship. For example, if a Contact Details row stores a Member GUID in `member`, and the related Member table stores the Joomla account in `user_id`, select only Contact Details rows whose `member` occurs among Member GUIDs belonging to the request user. Keep this condition in the Privacy tab's Custom query hook, not in the layout or controller. Use Joomla's query API, quoted identifiers and safely bound/quoted values; derive the account from the supplied request user, never the current administrator session or a submitted user ID. For every mode, the result must be the exact set of records belonging to the request subject, including no rows for an unmatched subject. Use the same ownership selection for export and removal.
 
 ### Configure permissions
 
-Keep normal view access and privacy access distinct. With permissions enabled, the compiler adds the view-specific privacy actions to the component's access configuration. Ensure the Admin View has its intended normal access/actions configured so the privacy permissions are generated and can be assigned.
+Keep normal view access and privacy access distinct. With permissions enabled, the compiler adds the view-specific privacy actions (`<view>.privacy.access` and `<view>.privacy.delete`, using the singular view code name) to the component's access configuration. Ensure the Admin View has its intended normal access/actions configured so the privacy permissions are generated and can be assigned.
 
 In the installed component's **Options → Permissions**, assign the appropriate Joomla groups the normal component/view access and the generated privacy access/delete actions. Review any broader core access/delete grants as well as action-specific grants; Joomla resolves ACL including inherited denies. Privacy access determines whether the subject's data may be exported; privacy delete determines whether its removal request may proceed. The generated list/model access and field-level permissions still apply. Check group inheritance, record access levels, configured field ACL and the actual request subject, not just the operator's permissions to manage the Privacy Suite.
 
@@ -76,7 +76,7 @@ Do not grant an unrelated user Super User privileges to make an export pass. Ver
 | --- | --- | --- |
 | Optional email text field | `anonymous@example.invalid` | Removes the original email without manufacturing a deliverable address. |
 | Display-name text field | `Anonymous` | Fixed non-identifying display value, where the field permits it. |
-| Non-identifying reference text field being anonymized | `RANDOM` | Requests JCB's generated random replacement rather than a fixed literal; choose a field compatible with the generated key and validate constraints. |
+| Non-identifying reference text field being anonymized | `RANDOM` | Requests JCB's generated eight-character random key rather than a fixed literal; choose a field compatible with the generated key and validate constraints. |
 
 These are examples, not universal defaults. An email, phone, identifier or other Field may need a different valid replacement. Review uniqueness, required fields, relationship integrity, stored encodings and all personal fields. Keep original record identifiers where required for retained relationships; do not casually randomize a component GUID or account link. If the retained link or other data still identifies the person, include its handling in the privacy design. Archive is not a substitute for anonymization. Independently owned child records, files or external data need their own appropriate lifecycle treatment.
 
