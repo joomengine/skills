@@ -1,5 +1,8 @@
 # Maintain compiler plugins and repeatable builds
 
+For privacy requests, use the bundled Privacy Tabs and Privacy Compiler and the shared Global Privacy definition as described in [native Privacy integration](privacy-integration.md). This is JCB's built-in authoring mechanism; the generated component Privacy plugin runs on the consumer, not as a compiler plugin.
+
+
 Use a compiler plugin for an intentionally scoped build transformation or assertion that the ordinary blueprint cannot express. First check supported JCB settings and maintained source. Keep the plugin definition, dependencies and source assets with the authoring graph; a patch to emitted PHP or a ZIP is not a compiler fix.
 
 Identify the exact unsupported compiler behaviour before adding a plugin. Inspect current JCB source, the relevant blueprint settings and [reference implementations](../../examples/reference-patterns.md); use a [temporary GUI trace](debug.md#trace-a-gui-code-field) when code placement is unclear. Ordinary application persistence, smart subforms, file uploads and site rendering belong in their existing authoring records and runtime dependencies. A compiler plugin is not their default repair mechanism. If one is needed, record why those supported mechanisms do not meet this particular build requirement and when the workaround can be removed.
