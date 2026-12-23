@@ -24,6 +24,7 @@ Read [scope and baseline](README.md) and the shared [operating contract](../AGEN
 | Set up a component’s first build, installer checks, SQL, versions, update server and changelog | [Component release workflow](workflows/extension-upgrade.md) |
 | Test an upgrade or maintain modules, plugins, routing and CLI | [Extension upgrade](workflows/extension-upgrade.md), [extension toolchain](workflows/extension-toolchain.md) |
 | Create Joomla accounts and assign groups from a subform | [Native user-creation subform](workflows/user-creation-subform.md) |
+| Configure personal-data ownership, privacy ACL, export and removal | [Native Privacy integration](workflows/privacy-integration.md) |
 | Persist subform rows as independent entities | [Normalized subforms and child Admin Views](workflows/normalized-subforms.md) |
 | Load page data and nested collections through JCB | [Dynamic Get recipe](workflows/dynamic-get.md), [presentation models](models/presentation-and-queries.md) |
 | Add managed uploads, cropping and display | [Files and images](workflows/media-files.md) |
