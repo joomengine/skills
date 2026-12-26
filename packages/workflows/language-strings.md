@@ -2,7 +2,7 @@
 
 Use this workflow for multilingual Site Views, Templates, Layouts, Custom Code and other JCB code areas. It covers **authoring → compilation and collection → language setup → filtering and export → translation → import → recompilation and installed verification**. None of these stages substitutes for another. For reusing the importer's implementation in another application, follow [translation importer internals](translation-import.md) separately.
 
-**Project policy:** make every authored interface string translatable, including headings, paragraphs, button/link text, prompts, validation messages, tooltips and accessible labels. Wrap source text in Joomla's `Text::_()` or its Text Joomla Power reference. Do not postpone this until someone requests a second language. This translates extension interface strings, not arbitrary user-entered database content, and it does not supply machine translations automatically.
+**Project policy:** make every authored interface string translatable, including headings, paragraphs, button/link text, prompts, validation messages, tooltips and accessible labels. Wrap source text in Joomla's `Text::_()`, using the Text Joomla Power reference once when that file needs the class import. Do not postpone this until someone requests a second language. This translates extension interface strings, not arbitrary user-entered database content, and it does not supply machine translations automatically.
 
 ## Inputs and evidence
 
@@ -29,7 +29,19 @@ $message = Joomla___ba6326ef_cb79_4348_80f4_ab086082e3c5___Power::_('Your change
 
 Keep `'<button>Save changes</button>'` out of the translation call. HTML structure belongs to the view/template/layout, while translators receive plain wording. For a quoted HTML attribute such as `title` or `aria-label`, translate before applying the appropriate output helper; do not shorten or add tooltip markup. In a standalone Layout, use the [native StringHelper path](../../standards/authored-code.md#use-native-helpers-for-frontend-output), not a presumed HtmlView method. Translating text is not output escaping. PHP-only values need escaping at their eventual output boundary, not an unconditional HTML transformation.
 
-Ensure the Text class is imported **in each generated PHP file**. A JPK occurrence makes JCB acquire/resolve that mapping and add the import; subsequent calls in that file may use `Text::_()`. Some compiler templates already supply the import, so reuse it when confirmed. One token elsewhere in the component does not establish imports in all separately generated files. Inspect the final class name/alias if the file has a naming conflict.
+**Required: import Text once per generated PHP file and reuse the alias.** If the compiler template or a supported dependency selection already imports Text, write every translation using `Text::_()` from the start. Otherwise use the Text JPK once and write all subsequent calls using the confirmed alias `Text`. For example, this PHP-only body produces a map of translated interface labels:
+
+```php
+$labels = [
+	'Access' => Joomla___ba6326ef_cb79_4348_80f4_ab086082e3c5___Power::_('Access'),
+	'Add group' => Text::_('Add group'),
+	'Add this page' => Text::_('Add this page'),
+	'Affected files' => Text::_('Affected files'),
+	'All states' => Text::_('All states'),
+];
+```
+
+This is the maintained JCB code, not a generated-language-key array. On compilation, JCB resolves the first reference to the Joomla Text class and collects all five literal translations. Every independently generated PHP file needs its own import; a token in another view or Template is not sufficient. Verify the resulting alias when there is a naming conflict, and preserve the dependency when reusing Custom Code across different files. Apply the [same single-import rule](../../standards/authored-code.md#let-jcb-resolve-class-references) to other Powers.
 
 A PHP comment can provide the JPK reference without an unnecessary runtime call:
 
@@ -61,7 +73,7 @@ Save/reopen the owning JCB records. For a [reusable Custom Code block](custom-co
 ## 2. Compile, inspect and collect
 
 1. Compile the component that actually consumes the changed Site View, Template, Layout or Custom Code. A disconnected record is not an extraction test. Retain the exact installer ZIP and compiler messages.
-2. Inspect each generated PHP file: confirm the import, resolved class reference, component-prefixed language key and absence of unresolved JPK tokens. Lint PHP containing the quote-sensitive examples.
+2. Inspect each maintained source body and generated PHP file: confirm the required import is established once, the remaining calls reuse its alias, every literal produces its component-prefixed language key and no unresolved JPK tokens remain. Lint PHP containing the quote-sensitive examples.
 3. Inspect the matching generated language entry. For source `Save changes` and prefix `COM_DEMO`, the expected normal-case pair is:
 
    ```php
