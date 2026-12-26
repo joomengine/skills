@@ -100,11 +100,11 @@ The Template body can then render:
 
 ```php
 <?php if ($isPublished): ?>
-	<h2><?php echo $this->escape($item->title); ?></h2>
+	<h2><?php echo $this->sanitize((string) $item->title, false); ?></h2>
 <?php endif; ?>
 ```
 
-Use tabs, spaces around operators, readable multiline conditions and blank lines between logical preparation steps. Indent HTML by structure. Keep output escaping, translated text and lightweight rendering conditionals in the markup; leave data retrieval to Dynamic Gets and business operations to native hooks/Powers.
+Use tabs, spaces around operators, readable multiline conditions and blank lines between logical preparation steps. Indent HTML by structure. Keep output handling, translated text and lightweight rendering conditionals in the markup; leave data retrieval to Dynamic Gets and business operations to native hooks/Powers. **Use the [native StringHelper output policy](../../standards/authored-code.md#use-native-helpers-for-frontend-output):** the generated HtmlView's `sanitize()` in its own view/Template scope, and the verified StringHelper Power in standalone Layouts. Do not repeat plain-text `htmlspecialchars()` calls at rendering sites where native sanitization applies. This keeps the implementation in one maintained class, including for quoted attributes. Review the actual output context before choosing a helper.
 
 The script executes in the generated presentation file before its markup, not in an independently created method. Put a Template's preparation in that Template and a Layout's preparation in that Layout. Respect each renderer's input contract: a Layout does not automatically receive a parent Template's local variables or view `$this`; pass its intended display data explicitly. Check missing/empty input as well as the populated case.
 
