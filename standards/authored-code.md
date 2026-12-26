@@ -59,6 +59,28 @@ Use the [native coding recipes](../examples/native-code-recipes.md) for exact fi
 
 If a feature seems difficult, first check the data shape, stage of the request and code slot. Move the logic to its native owner or reuse the existing helper before adding another service, override or compiler plugin. Do not cancel or escalate an ordinary design choice that has a native solution.
 
+## One responsibility, one implementation, one point of maintenance
+
+**Mandatory project policy.** Maintain behaviour in one authoritative implementation and call it from every consumer that needs the same contract. This is as important for a small string operation as for an entire data service. A change to the shared implementation should require changing its maintained source once, then rebuilding affected consumers with the updated dependency, not editing thousands of individual call sites.
+
+Before authoring a PHP field, method, template or Power:
+
+1. Identify the operation and the value, context, safety rules and result it must provide. Look for an existing native JCB feature, generated helper, Joomla API or shared Super Power with that contract. Follow [reuse and dependency resolution](../super-powers/reuse-and-dependencies.md); inspect its actual implementation and caller, not just a similar name.
+2. Call the existing implementation directly when it is stateless; otherwise compose with the existing service through its established constructor, provider or Factory. Reuse the supplied view/model/application objects when they already own the required state. Keep the dependency's identity and use the supported JPK/SPK or established alias.
+3. Only when the native capability does not supply the actual requirement, extend the relevant component-owned service at its existing responsibility boundary, or author a small cohesive Power for genuinely new shared behaviour. Give it one maintained implementation and explicit callers. Do not create a local wrapper, copy a Power body under another GUID, or add a new Factory simply to reproduce an existing contract. Do not modify shared upstream code or other projects without authorization.
+4. For existing code in the task's scope, consolidate equivalent implementations into the existing owner; remove the superseded code, unused imports and registrations after checking their callers. Retain intentionally different contracts, for example separate output encoding for HTML, JSON and JavaScript. Repeated calls to a single helper are good reuse; repeated implementations of its algorithm are not.
+
+### Reuse the actual native building blocks
+
+| Responsibility | Native owner to reuse | What the authored consumer does |
+| --- | --- | --- |
+| Strip markup and safely render plain text | [StringHelper Power](https://github.com/joomengine/super-powers/blob/9cd980492bed4c8177a6e32b703641950ec93604/src/1f28cb53-60d9-4db1-b517-3c7dc6b429ef/code.power#L255-L298), exposed by generated HtmlView `sanitize()` | Render using [the native output helper](#use-native-helpers-for-frontend-output). Keep the text algorithm, charset and encoding policy in StringHelper. |
+| Test a non-empty, non-whitespace string | [StringHelper::check()](https://github.com/joomengine/super-powers/blob/9cd980492bed4c8177a6e32b703641950ec93604/src/1f28cb53-60d9-4db1-b517-3c7dc6b429ef/code.power#L10-L20) | Call the same predicate where its string-only contract fits; the Field's mandatory validation and domain rules retain their own owners. |
+| Provide a component entity's immutable GUID | [Native GUID Custom Code hooks](../packages/workflows/application-identities.md#wire-the-native-guid-hooks) | Apply the same shared form/save implementation to the owning Admin Views. |
+| Read and reconcile related child rows | [JCB Data.Subform](../packages/workflows/normalized-subforms.md) | Connect the expert Field's get/save hooks to the shared service with the actual child table, identity and parent-link information. Keep caller-specific ownership rules in the owning feature. |
+
+These are real reusable mechanisms, not a compulsory dependency on every helper for every component. Apply the same decision to other operations: find the established owner, consume its contract, and centralize genuinely new shared behaviour without creating unnecessary layers.
+
 ## Write source another developer can maintain
 
 For data-oriented PHP, start with the [shipped JCB Data class reference](../super-powers/workflows/read-jcb-data.md). Inspect what the chosen method does and why it owns that work before adding a class, method or persistence path.
@@ -137,7 +159,17 @@ Follow [Language strings and multilingual components](../packages/workflows/lang
 
 ## Use native helpers for frontend output
 
-**Project policy:** for authored frontend plain-text output, use the generated HtmlView's `$this->sanitize()` where the real consumer provides it; pass `false` when the value must not be shortened. In a standalone Layout, use the appropriate JCB `StringHelper` method via the verified Power/import for that file, unless the caller deliberately supplies another verified native output helper. Verify the actual alias, version and value type. Do not assume that a Layout's `$this` is the caller's HtmlView. Prefer this native path over direct `htmlspecialchars()`; use the latter only when the native helper cannot safely express the required output and record the reason.
+**Required:** for authored frontend plain-text output, use the generated HtmlView's `$this->sanitize()` wherever the real consumer provides it. In a standalone Layout or another scope without that view method, use the shared JCB `StringHelper::sanitize()` through its verified Power/import (or a deliberately supplied equivalent native helper when the actual output contract requires it). This includes visible text, translated labels and values in quoted HTML attributes whose intended result is plain text. Use the unshortened form (default or explicit `false`) for attributes and other exact unshortened display values. Verify the consuming scope, alias, version and value type.
+
+The use of direct `htmlspecialchars()` in an authored rendering call site is prohibited when the native sanitizer safely expresses the output contract. The encoding primitive belongs inside the owning helper, not repeated throughout views, Templates, Layouts or Custom Code. An exception is allowed only for genuinely different output requirements for which the native helper is unsuitable; record the reason at the owning source and use the appropriate context-specific safe mechanism. The [StringHelper Power definition](https://github.com/joomengine/super-powers/blob/9cd980492bed4c8177a6e32b703641950ec93604/src/1f28cb53-60d9-4db1-b517-3c7dc6b429ef/settings.json) is the authoritative reusable identity (`1f28cb53-60d9-4db1-b517-3c7dc6b429ef`). The [Joomla 6 generated HtmlView method](https://github.com/joomengine/Joomla-Component-Builder/blob/dac8ea21d6969e706863026d3decd5a2746127c4/admin/compiler/joomla_6/SITE_VIEW_HTML.php#L220-L238) delegates directly to that Power. It returns non-string input unchanged, so supply a string where the markup expects one.
+
+For a view-owned Template rendering a prepared endpoint string as plain text, for example:
+
+```php
+<span><?php echo $this->sanitize($endpoint, false); ?></span>
+```
+
+The maintained view code does not need its own encoding implementation. If the value is used as a navigable URL or another special context, apply the corresponding validation and encoding requirements in addition to using the correct output helper.
 
 For a standalone Layout with a plain-text `label` input, this is a small authored markup example. The Power key is the one used by the inspected [Joomla 6 HtmlView template](https://github.com/joomengine/Joomla-Component-Builder/blob/037752c7e6599aa4cec900138dfb61af7ee4ba8f/admin/compiler/joomla_6/SITE_VIEW_HTML.php#L184-L202); verify its resolution in the installed catalogue and compiled Layout.
 
@@ -155,5 +187,7 @@ Before delivery, review saved GUI bodies and Powers as code, not just as databas
 2. **Compiled placement:** reopen the saved source, compile, and inspect the corresponding generated method, variable scope, imports and asset order. Lint the affected generated PHP. If surprising code is generated rather than authored, trace the compiler source and record it separately; do not patch generated files or duplicate behavior in a different hook to hide it.
 3. **Class-family acceptance:** apply the [required class architecture](../super-powers/workflows/design-a-service.md#required-class-architecture-for-custom-powers) before writing or materially changing Powers. JCB's Data family is a design reference, not a mandatory runtime dependency. Require a responsibility, caller, dependency and namespace-to-folder map. After compilation, check every changed Power against it, including its [editable relationships and emitted declaration](../super-powers/workflows/design-a-service.md#match-the-shipped-class-declaration). A catch-all Service folder or a broken responsibility boundary is a review failure, not cleanup to leave for later.
 4. **Installed behavior:** exercise the actual consumer, not just the compiler screen. Check populated and empty data, and where the changed feature emits text, labels with quotes, ampersands and non-ASCII characters. For an asset change, check that the intended scripts/styles load in order. Record what ran and what did not.
+
+**Mandatory helper-reuse review:** inspect the maintained authored code throughout a new component, or the affected records and consumers for an existing component change. Include PHP in saved GUI fields, Custom Code, views, Templates, Layouts, Powers and other authored rendering sources, not only the PHP files directly edited. Search for `htmlspecialchars(` and equivalent repeated plain-text sanitization logic; trace each occurrence to its real owner and replace applicable authored call sites with the native view/StringHelper call. A raw primitive in the shared implementation, a context-specific justified exception, and compiler/vendor-generated code are not violations merely because they match the search. Also review repeated domain rules, data access, conversions, and utility implementations against the shared catalogue. Fix the maintained JCB source, regenerate and check the emitted consumers; do not mass-replace blindly or patch generated files. Test representative populated, empty and special-character values in the actual rendered context, including text and quoted attributes where applicable. No unjustified repeated implementation or direct plain-text escaping remains in scope at delivery.
 
 Remove tracing probes and carry lasting corrections back to the owning JCB source. Rebuild after corrections so the delivered extension is reproducible.
