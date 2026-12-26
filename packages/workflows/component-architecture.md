@@ -11,7 +11,7 @@
 
 ## Place work at the trigger that needs it
 
-Before creating a handler, name the existing feature or public building blocks you will reuse, the single owner of the operation, the trigger and what still runs when the feature is not used. Keep this in the ordinary design notes; it is not a separate approval, workflow or artifact. If you add code, state the specific behaviour that configuration or an existing capability cannot supply. Use the smallest combination that meets the requirement.
+Before creating a handler, name the existing feature or public building blocks you will reuse, the single owner of the operation, the trigger and what still runs when the feature is not used. Keep this in the ordinary design notes; it is not a separate approval, workflow or artifact. If you add code, state the specific behaviour that configuration or an existing capability cannot supply. Use the smallest combination that meets the requirement. Apply the [single implementation and maintenance rule](../../standards/authored-code.md#one-responsibility-one-implementation-one-point-of-maintenance) to each shared operation: its callers reuse the native feature or existing helper/service, while genuinely new shared behaviour belongs in one maintained component-owned implementation.
 
 | Work | Native owner and trigger |
 | --- | --- |
