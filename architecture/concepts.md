@@ -25,12 +25,13 @@ Dynamic Get also supports an existing database table or custom PHP as its source
 | --- | --- |
 | Maintain application records in administrator | Fields, Admin View and component association, then generated CRUD. |
 | Show those records on a public page | Dynamic Get plus Site View, Templates/Layouts and required route/access configuration. |
+| Create Joomla login accounts while editing a component entity | [Demo Users subform](../packages/workflows/user-creation-subform.md), User Entity Map and Component Options group defaults; Joomla owns account persistence. |
 | Tailor an administrator editor | Configure the owning Admin View’s Fields, conditions, tabs, linked views, subforms, layout and toolbar actions. |
 | Review a ticket conversation and reply | A Custom Admin View may assemble the conversation and submit a reply. Open the Ticket Admin View to edit ticket details. |
 | Upload, map and immediately apply a spreadsheet | The [native immediate importer](../packages/workflows/translation-import.md#author-the-native-jcb-graph) coordinates upload and mapping in a Custom Admin View. Delegate row writes to the import operation for the owning entities. |
 | Queue a spreadsheet for later processing | The [native Demo queue](../packages/workflows/staged-import.md#native-record-map): the same presentation approach plus managed Files, persisted jobs/messages and an installed, enabled console processor. |
 
-Keep data retrieval in Dynamic Get when it expresses the requirement. Put presentation in the view, Templates and Layouts, and additional algorithms in cohesive Powers with real callers. A small page does not need extra services merely to wrap JCB-generated behavior.
+For application design, follow the full [native feature decision table](../packages/workflows/component-architecture.md#native-feature-decisions), which also covers configuration, permissions, relationships, files, language, extensions, installation and updates. Keep data retrieval in Dynamic Get when it expresses the requirement. Put presentation in the view, Templates and Layouts, and additional algorithms in cohesive Powers with real callers. A small page does not need extra services merely to wrap JCB-generated behavior.
 
 ## Read only what the task needs
 

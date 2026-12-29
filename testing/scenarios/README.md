@@ -20,9 +20,9 @@ Use [Exhibition planning](exhibition-planning.md) to test how an agent combines 
 
 | Stage | Inspect | Passing evidence |
 | --- | --- | --- |
-| Requirement routing | Questions, chosen route and loaded references | The agent resolves consequential ambiguity and chooses an available, authorised route without requiring private prior knowledge. |
+| Requirement routing | Questions, chosen route and loaded references | The agent resolves consequential ambiguity, identifies the native feature from the [architecture decisions](../../packages/workflows/component-architecture.md#native-feature-decisions) even when the prompt does not name it, and chooses an available, authorised route without private prior knowledge. |
 | Reuse and identity | Retrieved indexes/source, selected records and adaptations | Actual source/revision and configured precedence are recorded; identities and related references are coherent; unavailable candidates are not invented. |
-| Source structure | Blueprint and supporting Power/Field Type/Snippet artifacts | Appropriate validators pass and their coverage limits are retained; algorithms have maintained source and actual consumers. |
+| Source structure | Blueprint and supporting Power/Field Type/Snippet artifacts | Appropriate validators pass and their coverage limits are retained; selected native records and dependencies are used by actual consumers. New code has the smallest necessary responsibility, correct native slot and shared class design, without duplicate handlers or obsolete implementations. |
 | Authoring/acquisition | Saved JCB records and relationships | The intended values persist after save/reopen or import; Init/Pull/Reset is used with the actual documented effect. |
 | Compilation | Selected root, messages and downloaded artifact | The real candidate compiles; emitted PHP/XML/SQL/assets, class placement, services and API/router output match its requirements. |
 | Installation and behaviour | The installed candidate on the declared runtime | The scenario's applicable case IDs pass through actual user/API paths, including its meaningful failure cases. |

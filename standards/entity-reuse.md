@@ -35,17 +35,19 @@ Use the selected model's index path and format for other families. Fetching an e
 
 ## Reuse a complete feature
 
-Choose the smallest **working feature**, which can span several records. A file-upload Field without its type configuration, storage, handlers and display is not the reusable uploader. A Site View without its Dynamic Get, Templates, Layouts and assets is not the reusable page. JCB can acquire individual blueprint entities or an entire component; choose the scope that delivers the requested behaviour with its dependencies.
+Use the [native feature decisions](../packages/workflows/component-architecture.md#native-feature-decisions) before selecting individual records or designing a Power. Choose the smallest **working feature**, which can span several records. A file-upload Field without its type configuration, storage, handlers and display is not the reusable uploader. A Site View without its Dynamic Get, Templates, Layouts and assets is not the reusable page. JCB can acquire individual blueprint entities or an entire component; choose the scope that delivers the requested behaviour with its dependencies.
 
 Use the [reference pattern catalogue](../examples/reference-patterns.md) to locate actual source records and generated consumers. Demo supplies focused examples; Service Directory demonstrates larger compositions of the same mechanisms. Inspect both the authoring records and the generated result to see which work JCB already performs. Keep domain-specific names and GUIDs in the specimen catalogue, not as fixed requirements for every new application.
 
 | Required capability | Reuse and adapt together |
 | --- | --- |
 | Smart subform with its own table | Parent expert Field, child Admin View and Fields, GUID link, component association, shared `Data.Subform` hooks; follow [normalized subforms](../packages/workflows/normalized-subforms.md) |
+| Real Joomla account creation/editing in an entity form | [Demo Users subform](../packages/workflows/user-creation-subform.md), nested Expert Fields and both handlers, User Entity Map, Data Factory `Data.UsersSubform`, Component Global groups and Joomla ACL. Reuse Joomla's account persistence; use a selector when only linking existing users. |
 | Managed relationship | Target Admin View, stored key, title lookup, selector Field/Field Type, edit/New links and permissions; follow [modal relationships](../packages/workflows/modal-relationships.md) |
 | Managed files and images | Files and File Types Admin Views, upload/display Fields, configuration, AJAX tasks, shared Powers, assets, crop settings and display Layout; follow [media files](../packages/workflows/media-files.md) |
-| Public list or detail page | Dynamic Get and defined result shape, Site View, Templates, Layouts, routes and assets; follow [Dynamic Get](../packages/workflows/dynamic-get.md) |
-| Data importer | Custom Admin View, upload/mapping/feedback presentation, example download, shared import/export Powers, handlers, and queue records when required; follow the [import router](../packages/workflows/imports.md) |
+| Public list or detail page | Dynamic Get and defined result shape, Site View, Templates, Layouts, [Site Router](../packages/workflows/site-router.md) and assets; follow [Dynamic Get](../packages/workflows/dynamic-get.md). Keep the [Joomla site shell](../workflows/joomla-site-shell.md) separate. |
+| Data importer | Custom Admin View, upload/mapping/feedback presentation, metadata-based target selection where appropriate, example download, shared import/export Powers, handlers, and queue records when required; follow the [import router](../packages/workflows/imports.md) |
+| Personal-data integration | Relevant Admin Views with ownership and permissions, Privacy Tabs and Compiler plugins, Global Privacy definition and compiled runtime plugin; follow [Privacy integration](../packages/workflows/privacy-integration.md). |
 
 Acquire the selected records from their real repositories using the operations below. Inspect the saved graph before adapting it. In the GUI, **Save as Copy** can start an independent variant where that editor supports it; inspect the resulting identity, owned settings and linked records before attaching the variant. Copying a view does not imply that every shared Field or Power has also been cloned. Remap only the records that must differ, preserving unchanged reusable dependencies.
 

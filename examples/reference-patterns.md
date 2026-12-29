@@ -61,6 +61,50 @@ The Demo Field calls Data Factory `9d76b8dc-3883-4755-b11c-131d19ca8a53` through
 
 For actual Joomla accounts, use the [Demo Users subform recipe](../packages/workflows/user-creation-subform.md). It uses `Data.UsersSubform` and Component Options for default groups, not the address persistence pattern.
 
+## Compose a user-linked entity
+
+**Composition example, based on native Demo records and Service Directory presentation patterns.** The following is an illustrative staff directory, not a new shipped Demo feature or a completed runtime test. It demonstrates the [architecture decisions](../packages/workflows/component-architecture.md#native-feature-decisions) across several features. Assume staff maintain a member record, optionally create a portal account from that record, select the member's department, and publish only approved directory information. An account is not required for every member. Adapt the domain names and permissions without changing the native owners.
+
+### Start with the native record graph
+
+| Requirement | Maintained owner and example values | Reference to acquire or configure |
+| --- | --- | --- |
+| Member details | `Member` standard Admin View (singular code `member`) with local `id`, immutable `guid`, `name`, `department`, `biography`, publication/access Fields. Use the native GUID hooks. | [Admin View and application identity](../packages/workflows/application-identities.md). |
+| Department is an independent, selectable record | `Department` Admin View with `guid` and title; Member's indexed department Field stores the Department GUID. | [Modal relationship](../packages/workflows/modal-relationships.md), with linked New/Edit and [return](../packages/workflows/return-to-origin.md). Use the native controller Custom Code described by that workflow. |
+| Member may create a genuine portal login | Attach the Demo Users Expert Field as non-database; preserve the nested Fields and both model handlers. Include `User Entity Map` as an attached Admin View, not a second account table. | [Users subform record map and exact code](../packages/workflows/user-creation-subform.md#pull-the-demo-authoring-records). Keep the parent's GUID, mapping GUID and Joomla numeric user ID distinct. |
+| Default permissions for a new account | Adapt the Demo Look Groups option to `member_groups` in Component Global Configuration; configure installed Joomla group IDs with least privilege for this feature. | [Group defaults and optional selection](../packages/workflows/user-creation-subform.md#assign-defaults-and-optionally-delegate-group-selection). |
+| Account and directory access | Define who can edit Members, separately who may create/update accounts and who may assign an allowed group. Define public output separately from record visibility and group membership. | Joomla ACL and the Users subform's server-side permission contract. Add [native Privacy integration](../packages/workflows/privacy-integration.md) for the personal-data views with the actual data-subject links and policy. |
+| Directory homepage and detail | Public list and detail Site Views with permission-scoped Dynamic Gets selecting approved display data from Member and Department. | [Service Directory data and presentation trace](#worked-trace-listing-from-records-to-rendered-page) and [Site Router](../packages/workflows/site-router.md); the public view must not fetch or expose private account fields or mapping data. |
+| Navigation and configuration | Joomla template and menu items for public views; standard component Dashboard for Member add/list; Department list as secondary navigation; mapping view internal. | [Joomla site shell](../workflows/joomla-site-shell.md) and [component menu/dashboard](../packages/models/component.md#choose-dashboard-shortcuts-by-work-frequency). Configure visibility and actual permissions separately. |
+
+### Connect the existing behaviour in its owner
+
+1. Acquire the Demo Users Field, nested Fields, mapping view and Data Factory dependencies; reuse the actual record graph. Attach it to Member with Expert storage and the non-database attachment. Resolve the real Admin View/Field XML and saved component associations rather than manually creating the generated Joomla tables. Adapt the entity type on the server to `member`; the hidden `###view###` Field is a transport value, not authorization. Set the `member_groups` parameter in Options before enabling account creation.
+2. Keep the [Demo get and save hooks](../packages/workflows/user-creation-subform.md#wire-the-expert-model-handlers). The get path resolves `Data.UsersSubform` through the shared Data Factory, reads `user_entity_map` by parent GUID and projects the supported account/mapping fields without passwords. The save path validates the whole submitted collection (including the specific account permissions) and delegates to the same service, letting Joomla's Users model manage the account. A separate group picker is only needed when the authorised operator must select a group beyond the configured defaults. Validate allowed groups before calling the adapter. No new registration service or direct user-table writer is required.
+3. Use a JCB Field validation rule for a member-specific field format, the generated Admin View for routine saves, and the corresponding ModalSelect for Department. If a new business action spans several records, map its exact responsibility to one cohesive Power and wire the actual caller; do not interpose another service merely to repeat the native Member save or Users subform.
+4. Use Dynamic Get to supply the public view's data and the Site Router to generate applicable links. Keep all data selection and preparation in the model; the Template and Layout render their prepared result. In a generated HtmlView's template, for a plain-text member name that is already available in the item contract:
+
+   ```php
+   <h2><?php echo $this->sanitize($this->item->name); ?></h2>
+   ```
+
+   Give labels through the [native language-string workflow](../packages/workflows/language-strings.md); use the existing resolved Text alias. The Joomla template supplies site layout/menu/module positions; do not replace them in the Member Site View.
+5. Enable the [native installer checks and release history](../packages/workflows/extension-upgrade.md) for the component. If the deployment needs a list of starter Departments, populate the installed source table and select the [native Table-mode initial data](../packages/workflows/initial-data.md) with a lean source map. Compile the data into the package rather than writing an installer loop. Do not seed login accounts or real personal data as reference data.
+
+### Prove the composed feature
+
+| Exercise after compiling and installing | Inspect the actual outcome |
+| --- | --- |
+| Save a member without an account; create one through the Users subform; reopen and edit | Member GUID remains stable; no account for the first case; one Joomla account with the configured groups for the second, one mapping to the correct entity, same account ID on edit. |
+| Relink a department using the normal selector; open the related editor and return | Actual persisted department GUID, target title and correct parent return route. |
+| Submit an unauthorized account/group operation | No account or mapping mutation; group policy is enforced on the server. |
+| Remove a Users row | Only the authorized mapping is removed; Joomla account and memberships remain intact. |
+| Browse public list and detail with different access levels | Correct router links and access, prepared public values through Dynamic Get, no private account values, normal site menu and template still intact. |
+| Exercise the installed privacy policy with separate test subjects and inspect records | Exact subject ownership and configured removal/anonymization, as covered by the [Privacy acceptance workflow](../packages/workflows/privacy-integration.md). |
+| Build again, and if reference data is configured, fresh-install the new package | Correct compiled version, necessary tables and starter Departments; stable links and no new independent account writer. |
+
+These are acceptance cases for the composition, not reported passes. They illustrate how choosing the existing record graph turns a large feature into mostly configuration, a small number of native hooks, explicit permission policy and ordinary presentation. For a different business application, repeat these ownership decisions, not the example's domain schema.
+
 ## Joomla Privacy integration
 
 Use the [native Privacy workflow](../packages/workflows/privacy-integration.md) when a component stores personal data related to Joomla accounts. The shared [Global Privacy J6 definition](https://github.com/joomengine/packages/blob/762a64daf528a7fcea2ea4aeb9a29d02abf71ce6/src/joomla_plugin/6618d863-8751-4476-931a-5599fb9da7bb/item.json), the bundled Privacy Tabs and Privacy Compiler, and each relevant Admin View form the integration. Demo's Look, Details and User Entity Map provide concrete Admin Views for examining these ownership choices; configure the actual data subject, permissions and removal policy for the new domain rather than copying a subject relationship blindly.

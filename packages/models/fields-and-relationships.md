@@ -39,6 +39,7 @@ CSS/JavaScript settings on a Field have their own singular/plural view enable fl
 | Store multiple selected values | A supported multiple control with an explicit storage and query strategy. The `multiple` setting alone does not model a relationship. |
 | Model a junction or a relationship with its own attributes or lifecycle | Attach its own Admin View and Fields, including the junction's own GUID and indexed GUID links to both component-owned endpoints. Define allowed combinations and access. |
 | Use users/categories/tags/access or other Joomla-managed data | Prefer the applicable Joomla core Field and service; do not replace a Joomla-managed relationship with a similarly named local table without a reason. |
+| Create or edit actual Joomla accounts in a component entity editor | Use [Demo Users subform](../workflows/user-creation-subform.md), Expert hooks, User Entity Map and group Options. Distinguish the account ID from the parent/mapping GUID and authorize account/group operations separately. |
 | Read/join records for presentation | [Dynamic Get](presentation-and-queries.md), separate from the form's write/storage path. |
 | Compose list columns | [Admin Field Relations](admin-views.md#relations-are-list-composition), separate from foreign-key or read-query design. |
 

@@ -20,6 +20,8 @@ Use this workflow when a JCB feature needs a reusable business rule or replaceab
 
 ## Choose the path before adding code
 
+When the task is an application feature, first select the native owner and reusable feature graph from the [component decisions](../../packages/workflows/component-architecture.md#native-feature-decisions). Use a new service only for a remaining responsibility, after deciding [what actually needs PHP](../../packages/workflows/component-architecture.md#choose-the-implementation-before-writing-php). The Data class architecture teaches how to structure real custom class families; it does not require a new interface, provider or container around generated behaviour. Joomla account creation in a parent editor, for example, uses the [Demo Users subform](../../packages/workflows/user-creation-subform.md), not a new account service.
+
 | Need | Start here |
 | --- | --- |
 | Ordinary create/edit, or a link into another record's editor | Use the generated Admin View and [return to origin](../../packages/workflows/return-to-origin.md); use [native frontend create/edit](../../packages/workflows/site-edit-view.md) when the editor belongs on the site. |
