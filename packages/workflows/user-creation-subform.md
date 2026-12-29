@@ -1,6 +1,6 @@
 # Create and link Joomla users from a JCB subform
 
-Use the Demo's native **`Data.UsersSubform`** pattern when saving a component record must create Joomla accounts and link them to that record. Use a [relationship selector](modal-relationships.md) when the task only selects existing users, and [`Data.Subform`](normalized-subforms.md) when the rows are ordinary component data. Those are different operations.
+**Required native feature for this workflow:** use the Demo's **`Data.UsersSubform`** pattern when saving a component entity must create or edit real Joomla accounts and link them to that record. Select it during [component architecture](component-architecture.md#native-feature-decisions), before writing account-handling PHP. Use a [relationship selector](modal-relationships.md) when the task only selects existing users, and [`Data.Subform`](normalized-subforms.md) when the rows are ordinary component data. Those are different operations.
 
 ## Pull the Demo authoring records
 
